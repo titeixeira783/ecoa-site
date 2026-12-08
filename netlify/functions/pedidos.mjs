@@ -1,7 +1,8 @@
-// Painel "Pedidos recebidos" (/admin/pedidos.html)
-// GET  -> lista os pedidos do formulário (Netlify Forms) com o estado e a nota guardados
-// POST -> { id, estado, nota } guarda o estado e a nota de um pedido
-// Só funciona para quem entrou no painel (Netlify Identity: email e palavra-passe).
+// Painel "Pedidos recebidos" (separador #pedidos do painel /admin)
+// GET                    -> lista os pedidos do formulário (Netlify Forms) com o "ticket" guardado de cada um
+// POST { id, ...campos } -> guarda campos do ticket: estado, notas, checklist, local, links (fotos/documentos)
+// Tudo fica no Netlify Blobs deste site (privado: só quem entra no painel consegue ver).
+// Só funciona para quem entrou no painel (Netlify Identity).
 // Variável de ambiente (Netlify → Site configuration → Environment variables):
 //   NETLIFY_API_TOKEN  token pessoal do Netlify
 import { getStore } from '@netlify/blobs';
@@ -24,6 +25,17 @@ async function autorizado(req, context) {
   return Boolean(u && u.email);
 }
 
+const txt = (v, n) => String(v ?? '').slice(0, n);
+const limparNotas = l => (Array.isArray(l) ? l : []).slice(0, 500)
+  .map(n => ({ t: txt(n?.t, 40), texto: txt(n?.texto, 2000), auto: n?.auto ? true : undefined }))
+  .filter(n => n.texto.trim());
+const limparLinks = l => (Array.isArray(l) ? l : []).slice(0, 100)
+  .map(x => ({ nome: txt(x?.nome, 120), url: txt(x?.url, 1000), t: txt(x?.t, 40) }))
+  .filter(x => /^https?:\/\//i.test(x.url));
+const limparChecklist = l => (Array.isArray(l) ? l : []).slice(0, 200)
+  .map(c => ({ texto: txt(c?.texto, 300), feito: Boolean(c?.feito) }))
+  .filter(c => c.texto.trim());
+
 export default async (req, context) => {
   if (!['GET', 'POST'].includes(req.method)) return json({ erro: 'Método não permitido' }, 405);
   if (!(await autorizado(req, context))) return json({ erro: 'Sem acesso' }, 401);
@@ -34,10 +46,21 @@ export default async (req, context) => {
     let body;
     try { body = await req.json(); } catch { return json({ erro: 'Pedido inválido' }, 400); }
     const id = String(body?.id ?? '').trim();
-    const estado = String(body?.estado ?? '');
-    const nota = String(body?.nota ?? '').slice(0, 1000);
-    if (!/^[\w-]{1,64}$/.test(id) || !ESTADOS.includes(estado)) return json({ erro: 'Dados inválidos' }, 400);
-    await store.setJSON(id, { estado, nota, atualizado: new Date().toISOString() });
+    if (!/^[\w-]{1,64}$/.test(id)) return json({ erro: 'Dados inválidos' }, 400);
+    const atual = (await store.get(id, { type: 'json' })) || {};
+
+    // campos do ticket (só os que vierem no pedido)
+    if ('estado' in body) {
+      if (!ESTADOS.includes(body.estado)) return json({ erro: 'Dados inválidos' }, 400);
+      atual.estado = body.estado;
+    }
+    if ('nota' in body) atual.nota = txt(body.nota, 1000);
+    if ('notas' in body) atual.notas = limparNotas(body.notas);
+    if ('checklist' in body) atual.checklist = limparChecklist(body.checklist);
+    if ('local' in body) atual.local = txt(body.local, 300);
+    if ('links' in body) atual.links = limparLinks(body.links);
+    atual.atualizado = new Date().toISOString();
+    await store.setJSON(id, atual);
     return json({ ok: true });
   }
 
@@ -66,7 +89,11 @@ export default async (req, context) => {
       publico: d.publico || '',
       mensagem: d.mensagem || '',
       estado: ESTADOS.includes(extra.estado) ? extra.estado : 'Novo',
-      nota: extra.nota || ''
+      nota: extra.nota || '',
+      notas: extra.notas || [],
+      checklist: extra.checklist || [],
+      local: extra.local || '',
+      links: extra.links || []
     };
   }));
   return json({ pedidos });

@@ -292,6 +292,37 @@ dialog .acoes { justify-content: flex-end; }
 .ped-nota { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
 .ped-nota textarea { min-height: 46px; }
 
+
+/* ---------- ticket do pedido ---------- */
+.ped-ult { margin: 0; font-size: 14px; color: var(--ink2); background: rgba(255,255,255,.6); border-radius: 10px; padding: 8px 12px; }
+.ped-info { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 14px; color: var(--ink2); font-weight: 700; }
+.ped-info .btn { margin-left: auto; }
+.tk-topo { display: flex; }
+.ped.tk { gap: 14px; }
+.tk-grelha { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.tk-lado { display: flex; flex-direction: column; gap: 18px; }
+.grupo > h2 { display: flex; align-items: center; gap: 8px; }
+.tk-rapidas { display: flex; gap: 6px; flex-wrap: wrap; }
+.tk-rapidas .fchip { min-height: 34px; font-size: 13px; }
+.tk-nova { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+.tk-nova textarea { min-height: 60px; }
+.tk-nova.linha { align-items: center; }
+.tk-notas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.tk-notas li { display: grid; grid-template-columns: 128px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); }
+.tk-notas li:first-child { border-top: 0; }
+.tk-notas time { font-size: 12px; font-weight: 800; color: var(--ink2); padding-top: 2px; }
+.tk-notas span { white-space: pre-line; overflow-wrap: anywhere; }
+.tk-notas li.auto span { color: var(--ink2); font-style: italic; font-size: 14px; }
+.tk-notas .btn.ico { width: 30px; height: 30px; min-height: 30px; font-size: 13px; }
+.tk-check, .tk-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.tk-check li, .tk-links li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; }
+.tk-check label { display: flex; align-items: center; gap: 10px; cursor: pointer; flex: 1; }
+.tk-check input { width: 20px; height: 20px; accent-color: var(--verde); flex-shrink: 0; }
+.tk-check li.feito span { text-decoration: line-through; color: var(--ink2); }
+.tk-check .btn.ico, .tk-links .btn.ico { width: 30px; height: 30px; min-height: 30px; font-size: 13px; }
+.tk-links a { font-weight: 700; overflow-wrap: anywhere; color: var(--ink); }
+.tk-link-nova { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) auto; gap: 8px; align-items: center; }
+
 @media (max-width: 1100px) {
   .pv { display: none; position: fixed; inset: 0; z-index: 30; width: auto; max-width: none; min-width: 0; border: 0; }
   .pv.aberto { display: flex; }
@@ -325,4 +356,8 @@ dialog .acoes { justify-content: flex-end; }
   .cal.mes .ev-chip { font-size: 10px; padding: 2px 3px; }
   .ped dl { grid-template-columns: minmax(0, 1fr); } .ped dt { margin-top: 6px; }
   .ped-nota { grid-template-columns: minmax(0, 1fr); }
+  .tk-grelha { grid-template-columns: minmax(0, 1fr); }
+  .tk-notas li { grid-template-columns: minmax(0, 1fr) auto; }
+  .tk-notas time { grid-column: 1 / -1; }
+  .tk-link-nova, .tk-nova { grid-template-columns: minmax(0, 1fr); }
 }

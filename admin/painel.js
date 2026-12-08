@@ -932,18 +932,19 @@
   ];
   const CAMPOS_P = [['entidade', 'Entidade'], ['email', 'Email'], ['telefone', 'Telefone'], ['espetaculo', 'Espetáculo'], ['data', 'Data pretendida'], ['publico', 'Nº de pessoas'], ['mensagem', 'Mensagem']];
   const PAPI = '/.netlify/functions/pedidos';
-  const P = { lista: null, erro: '', q: '', filtro: '', t: null };
+  const P = { lista: null, erro: '', q: '', filtro: '', t: null, aberto: null };
   const classeEstado = v => (ESTADOS.find(x => x.v === v) || ESTADOS[0]).c;
   const dataHora = v => { const d = new Date(v); return isNaN(d) ? '' : d.toLocaleString('pt-PT', { dateStyle: 'medium', timeStyle: 'short' }); };
   const EXEMPLO = () => [
     { id: 'ex1', data_envio: new Date(Date.now() - 36e5).toISOString(), nome: 'Ana Silva (exemplo)', entidade: 'EB1 de Exemplo', email: 'ana@exemplo.pt', telefone: '912 345 678', espetaculo: 'Natal na Avó Mimi', data: '2026-12-18', publico: '45', mensagem: 'Duas turmas do 1.º ano.', estado: 'Novo', nota: '' },
-    { id: 'ex2', data_envio: new Date(Date.now() - 864e5 * 2).toISOString(), nome: 'Rui Costa (exemplo)', entidade: 'Junta de Freguesia', email: 'rui@exemplo.pt', telefone: '', espetaculo: 'O Carteiro e a Duende', data: '2027-01-10', publico: '80', mensagem: '', estado: 'Em contacto', nota: 'Liguei dia 6, aguarda confirmação.' },
+    { id: 'ex2', data_envio: new Date(Date.now() - 864e5 * 2).toISOString(), nome: 'Rui Costa (exemplo)', entidade: 'Junta de Freguesia', email: 'rui@exemplo.pt', telefone: '', espetaculo: 'O Carteiro e a Duende', data: '2027-01-10', publico: '80', mensagem: '', estado: 'Em contacto', nota: '', notas: [{ t: new Date(Date.now() - 864e5).toISOString(), texto: 'Liguei, vão confirmar o número de turmas.' }], checklist: [{ texto: 'Colunas de som', feito: true }, { texto: 'Extensão elétrica', feito: false }], local: 'Junta de Freguesia de Garfe, Póvoa de Lanhoso' },
     { id: 'ex3', data_envio: new Date(Date.now() - 864e5 * 6).toISOString(), nome: 'Escola do Bosque (exemplo)', entidade: '', email: 'geral@exemplo.pt', telefone: '', espetaculo: 'Um Conto de Natal no Bosque', data: '2026-12-13', publico: '30', mensagem: '', estado: 'Confirmado', nota: '' },
     { id: 'ex4', data_envio: new Date(Date.now() - 864e5 * 9).toISOString(), nome: 'Pedro (exemplo)', entidade: '', email: 'p@exemplo.pt', telefone: '', espetaculo: '', data: '2026-12-24', publico: '10', mensagem: 'Festa de anos.', estado: 'Recusado', nota: 'Sem disponibilidade nesse dia.' }
   ];
   async function tokenP() { const u = window.netlifyIdentity && window.netlifyIdentity.currentUser(); if (!u) throw new Error('auth'); return u.jwt(); }
   async function carregarPedidos(silencioso) {
-    if (LOCAL) { if (!P.lista) P.lista = EXEMPLO(); atualizarSino(); return; }
+    const vazio = !P.lista;
+    if (LOCAL) { if (vazio) { P.lista = EXEMPLO(); if (E.secao === 'pedidos') mostrarSecao(); } atualizarSino(); return; }
     try {
       const r = await fetch(PAPI, { headers: { Authorization: 'Bearer ' + await tokenP() } });
       if (r.status === 401) throw new Error('auth');
@@ -955,8 +956,8 @@
       P.erro = e.message === 'auth' ? 'A sessão expirou. Sai e volta a entrar no painel.' : 'Não foi possível carregar os pedidos. Tenta outra vez daqui a pouco.';
     }
     atualizarSino();
-    if (E.secao === 'pedidos' && !silencioso) mostrarSecao();
-    else if (E.secao === 'pedidos' && !document.querySelector('.ped textarea:focus')) mostrarSecao();
+    if (E.secao === 'pedidos' && (!silencioso || vazio)) mostrarSecao();
+    else if (E.secao === 'pedidos' && !document.querySelector('.editor textarea:focus, .editor input:focus') && !(document.querySelector('.editor textarea, .tk input[type=text]') && [...document.querySelectorAll('.editor textarea, .editor .tk-nova input')].some(x => x.value.trim()))) mostrarSecao();
   }
   function atualizarSino() {
     const n = (P.lista || []).filter(p => p.estado === 'Novo').length;
@@ -970,24 +971,116 @@
     if (ola) ola.textContent = n ? `Tens ${n} ${n === 1 ? 'pedido novo' : 'pedidos novos'} por ver.` : '';
     const m = $('.menu [data-s="pedidos"] .num'); if (m) { m.textContent = n; m.hidden = !n; }
   }
-  async function guardarPedido(p, estado, nota, card) {
-    const antes = { estado: p.estado, nota: p.nota };
-    p.estado = estado; p.nota = nota;
-    card.className = 'ped ' + classeEstado(estado);
-    atualizarSino();
-    if (LOCAL) { toast('Guardado (exemplo; no site publicado fica gravado a sério)'); mostrarSecao(); return; }
-    try {
-      const r = await fetch(PAPI, { method: 'POST', headers: { Authorization: 'Bearer ' + await tokenP(), 'Content-Type': 'application/json' }, body: JSON.stringify({ id: p.id, estado, nota }) });
-      if (!r.ok) throw new Error();
-      toast('Guardado');
-    } catch (e) {
-      Object.assign(p, antes); toast('Não foi possível guardar. Tenta outra vez.', true);
-    }
-    atualizarSino(); mostrarSecao();
+  /* ---------- ticket de cada pedido ---------- */
+  const agoraISO = () => new Date().toISOString();
+  const RAPIDAS = ['Enviei email', 'Liguei', 'Enviei orçamento', 'Recebi confirmação', 'Aguarda resposta'];
+  // notas antigas (campo «nota» de antes do registo) entram como primeira nota
+  const notasDe = p => (p.notas && p.notas.length) || !p.nota ? (p.notas || []) : [{ t: '', texto: p.nota }];
+  async function apiP(corpo) {
+    const r = await fetch(PAPI, { method: 'POST', headers: { Authorization: 'Bearer ' + await tokenP(), 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.erro || 'erro');
+    return d;
   }
+  // guarda só os campos indicados; em caso de erro volta atrás
+  async function guardarPedido(p, campos, msgOk) {
+    const antes = {}; for (const k in campos) antes[k] = clone(p[k] ?? null);
+    Object.assign(p, campos);
+    atualizarSino(); mostrarSecao();
+    if (LOCAL) { if (msgOk) toast(msgOk + ' (exemplo)'); return; }
+    try { await apiP({ id: p.id, ...campos }); if (msgOk) toast(msgOk); }
+    catch (e) { Object.assign(p, antes); atualizarSino(); mostrarSecao(); toast('Não foi possível guardar. Tenta outra vez.', true); }
+  }
+  function mudarEstado(p, v) {
+    if (p.estado === v) return;
+    const notas = [...notasDe(p), { t: agoraISO(), texto: `Estado: ${p.estado} → ${v}`, auto: true }];
+    guardarPedido(p, { estado: v, notas }, 'Estado guardado');
+  }
+  function vTicket(p) {
+    const notas = notasDe(p);
+    const check = p.checklist || [];
+    const links = p.links || [];
+    const voltar = h('button', { type: 'button', class: 'btn peq', onclick: () => { P.aberto = null; history.replaceState(null, '', '#pedidos'); mostrarSecao(); } }, '← Todos os pedidos');
+
+    // registo de notas
+    const nova = h('textarea', { rows: 2, maxlength: 2000, placeholder: 'Escreve o que aconteceu (ex.: mandei email com o orçamento)', 'aria-label': 'Nova nota' });
+    const juntarNota = texto => { texto = String(texto || '').trim(); if (!texto) return; guardarPedido(p, { notas: [...notas, { t: agoraISO(), texto }] }, 'Nota guardada'); };
+    const registo = h('section', { class: 'grupo tk-reg' },
+      h('h2', null, 'Registo'),
+      h('p', null, 'Cada nota fica com o dia e a hora. As mais recentes aparecem em cima.'),
+      h('div', { class: 'tk-rapidas' }, RAPIDAS.map(t => h('button', { type: 'button', class: 'fchip', onclick: () => juntarNota(t) }, '+ ' + t))),
+      h('div', { class: 'tk-nova' }, nova, h('button', { type: 'button', class: 'btn esc', onclick: () => juntarNota(nova.value) }, 'Juntar nota')),
+      notas.length ? h('ol', { class: 'tk-notas' }, notas.map((n, i) => ({ n, i })).reverse().map(({ n, i }) =>
+        h('li', { class: n.auto ? 'auto' : '' },
+          h('time', null, n.t ? dataHora(n.t) : 'Nota anterior'),
+          h('span', null, n.texto),
+          n.auto ? null : h('button', { type: 'button', class: 'btn ico perigo', 'aria-label': 'Apagar nota', title: 'Apagar nota', onclick: async () => {
+            if (await confirmar('Apagar esta nota?', n.texto, 'Apagar', true)) guardarPedido(p, { notas: notas.filter((x, j) => j !== i) }, 'Nota apagada');
+          } }, '✕'))))
+        : h('div', { class: 'vazio' }, 'Ainda não há notas.'));
+
+    // checklist de material
+    const novoItem = h('input', { type: 'text', maxlength: 300, placeholder: 'ex.: Colunas de som, extensão, cenário', 'aria-label': 'Novo item',
+      onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); juntarItem(); } } });
+    const juntarItem = () => { const t = novoItem.value.trim(); if (!t) return; guardarPedido(p, { checklist: [...check, { texto: t, feito: false }] }); };
+    const feitos = check.filter(c => c.feito).length;
+    const checklist = h('section', { class: 'grupo' },
+      h('h2', null, 'Checklist de material', check.length ? h('span', { class: 'selo' + (feitos === check.length ? ' verde' : '') }, `${feitos}/${check.length}`) : null),
+      check.length ? h('ul', { class: 'tk-check' }, check.map((c, i) => {
+        const cb = h('input', { type: 'checkbox', onchange: e => guardarPedido(p, { checklist: check.map((x, j) => j === i ? { ...x, feito: e.target.checked } : x) }) });
+        cb.checked = c.feito;
+        return h('li', { class: c.feito ? 'feito' : '' }, h('label', null, cb, h('span', null, c.texto)),
+          h('button', { type: 'button', class: 'btn ico perigo', 'aria-label': 'Tirar da lista', title: 'Tirar da lista', onclick: () => guardarPedido(p, { checklist: check.filter((x, j) => j !== i) }) }, '✕'));
+      })) : null,
+      h('div', { class: 'tk-nova linha' }, h('div', { class: 'caixa' }, novoItem), h('button', { type: 'button', class: 'btn', onclick: juntarItem }, '+ Juntar')));
+
+    // local
+    const local = h('input', { type: 'text', maxlength: 300, placeholder: 'Morada ou nome do sítio (ex.: Escola EB1 de Garfe, Póvoa de Lanhoso)', 'aria-label': 'Local' });
+    local.value = p.local || '';
+    const sitio = h('section', { class: 'grupo' },
+      h('h2', null, 'Local'),
+      h('div', { class: 'tk-nova linha' }, h('div', { class: 'caixa' }, local),
+        h('button', { type: 'button', class: 'btn', onclick: () => guardarPedido(p, { local: local.value.trim() }, 'Local guardado') }, 'Guardar')),
+      p.local ? h('a', { class: 'btn peq', href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.local), target: '_blank', rel: 'noopener' }, '📍 Abrir no mapa ↗') : null);
+
+    // links para fotos e documentos (ex.: Google Drive, Google Fotos, Dropbox)
+    const lNome = h('input', { type: 'text', maxlength: 120, placeholder: 'ex.: Fotos do espaço', 'aria-label': 'Nome do link' });
+    const lUrl = h('input', { type: 'url', maxlength: 1000, placeholder: 'https://drive.google.com/…', 'aria-label': 'Endereço do link',
+      onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); juntarLink(); } } });
+    const juntarLink = () => {
+      let u = lUrl.value.trim(); if (!u) return;
+      if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+      try { new URL(u); } catch (e) { toast('Esse endereço não parece um link válido.', true); return; }
+      guardarPedido(p, { links: [...links, { nome: lNome.value.trim() || u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0], url: u, t: agoraISO() }] }, 'Link guardado');
+    };
+    const ficheiros = h('section', { class: 'grupo' }, h('h2', null, 'Fotos e documentos'),
+      h('p', null, 'Junta links para fotos, prints ou documentos guardados no Google Drive, Google Fotos, Dropbox… Confirma que a partilha do link está ativa.'),
+      links.length ? h('ul', { class: 'tk-links' }, links.map((l, i) => h('li', null,
+        h('a', { href: l.url, target: '_blank', rel: 'noopener noreferrer' }, '🔗 ', l.nome || l.url, ' ↗'),
+        h('button', { type: 'button', class: 'btn ico perigo', 'aria-label': 'Tirar link', title: 'Tirar link', onclick: () => guardarPedido(p, { links: links.filter((x, j) => j !== i) }) }, '✕')))) : null,
+      h('div', { class: 'tk-link-nova' }, h('div', { class: 'caixa' }, lNome), h('div', { class: 'caixa' }, lUrl), h('button', { type: 'button', class: 'btn', onclick: juntarLink }, '+ Juntar link')));
+
+    return [
+      h('div', { class: 'tk-topo' }, voltar),
+      h('article', { class: 'ped tk ' + classeEstado(p.estado) },
+        h('div', { class: 'ped-cab' },
+          h('div', null, h('span', { class: 'pill' }, p.estado), h('h2', null, p.nome || 'Sem nome')),
+          h('span', { class: 'quando' }, 'Pedido feito a ' + dataHora(p.data_envio))),
+        h('dl', null, CAMPOS_P.filter(c => p[c[0]]).map(c => [h('dt', null, c[1]), h('dd', null,
+          c[0] === 'email' ? h('a', { href: 'mailto:' + p.email }, p.email)
+            : c[0] === 'telefone' ? h('a', { href: 'tel:' + String(p.telefone).replace(/\s/g, '') }, p.telefone)
+              : String(p[c[0]]))])),
+        h('div', { class: 'ped-pe' },
+          h('div', { class: 'estados', role: 'group', 'aria-label': 'Estado do pedido' },
+            ESTADOS.map(s => h('button', { type: 'button', class: s.c, 'aria-pressed': String(p.estado === s.v), onclick: () => mudarEstado(p, s.v) }, s.v))))),
+      h('div', { class: 'tk-grelha' }, registo, h('div', { class: 'tk-lado' }, checklist, sitio, ficheiros))
+    ];
+  }
+
   function vPedidos() {
+    if (P.aberto && P.lista) { const p = P.lista.find(x => x.id === P.aberto); if (p) return vTicket(p); }
     const topo = h('div', { class: 'topo' },
-      h('div', null, h('h1', null, 'Pedidos recebidos'), h('p', null, 'Pedidos de reserva enviados pelo formulário do site. Os mais recentes aparecem primeiro. Muda o estado com um clique.')),
+      h('div', null, h('h1', null, 'Pedidos recebidos'), h('p', null, 'Pedidos de reserva enviados pelo formulário do site. Muda o estado com um clique, ou abre o pedido para juntar notas, checklist, local e links de fotos.')),
       h('div', { class: 'acoes' },
         h('button', { type: 'button', class: 'btn', onclick: () => { P.lista = LOCAL ? P.lista : null; mostrarSecao(); carregarPedidos(); } }, 'Atualizar'),
         h('button', { type: 'button', class: 'btn', disabled: !(P.lista && P.lista.length) || null, onclick: exportarCsv }, 'Exportar CSV')));
@@ -998,28 +1091,31 @@
     const conta = v => todos.filter(p => p.estado === v).length;
     const filtroBtn = (v, t, c) => h('button', { type: 'button', class: 'fchip ' + (c || ''), 'aria-pressed': String(P.filtro === v), onclick: () => { P.filtro = v; mostrarSecao(); } }, t, h('b', null, v ? conta(v) : todos.length));
     const q = P.q.trim().toLowerCase();
-    const l = todos.filter(p => (!P.filtro || p.estado === P.filtro) && (!q || [p.nome, ...CAMPOS_P.map(c => p[c[0]]), p.nota].join(' ').toLowerCase().includes(q)));
-    const procura = h('input', { type: 'search', class: 'procura', placeholder: 'Procurar por nome, entidade, email, espetáculo…', 'aria-label': 'Procurar',
+    const l = todos.filter(p => (!P.filtro || p.estado === P.filtro) && (!q || [p.nome, ...CAMPOS_P.map(c => p[c[0]]), p.nota, p.local, ...notasDe(p).map(n => n.texto)].join(' ').toLowerCase().includes(q)));
+    const procura = h('input', { type: 'search', class: 'procura', placeholder: 'Procurar por nome, entidade, email, espetáculo, notas…', 'aria-label': 'Procurar',
       oninput: e => { P.q = e.target.value; const pos = e.target.selectionStart; mostrarSecao(); const n = $('.procura'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } } });
     procura.value = P.q;
+    const abrir = p => { P.aberto = p.id; history.replaceState(null, '', '#pedidos'); $('.editor').scrollTop = 0; mostrarSecao(); };
     const cartao = p => {
-      const card = h('article', { class: 'ped ' + classeEstado(p.estado) });
-      const nota = h('textarea', { rows: 2, maxlength: 1000, placeholder: 'Nota interna (ex.: liguei dia 12, aguarda confirmação)', 'aria-label': 'Nota interna' });
-      nota.value = p.nota || '';
-      card.append(
+      const ns = notasDe(p), ck = p.checklist || [], ult = ns.filter(n => !n.auto).slice(-1)[0];
+      return h('article', { class: 'ped ' + classeEstado(p.estado) },
         h('div', { class: 'ped-cab' },
           h('div', null, h('span', { class: 'pill' }, p.estado), h('h2', null, p.nome || 'Sem nome')),
           h('span', { class: 'quando' }, dataHora(p.data_envio))),
-        h('dl', null, CAMPOS_P.filter(c => p[c[0]]).map(c => [h('dt', null, c[1]), h('dd', null,
+        h('dl', null, CAMPOS_P.filter(c => p[c[0]] && c[0] !== 'mensagem').map(c => [h('dt', null, c[1]), h('dd', null,
           c[0] === 'email' ? h('a', { href: 'mailto:' + p.email }, p.email)
             : c[0] === 'telefone' ? h('a', { href: 'tel:' + String(p.telefone).replace(/\s/g, '') }, p.telefone)
               : String(p[c[0]]))])),
+        ult ? h('p', { class: 'ped-ult' }, h('b', null, ult.t ? dataHora(ult.t) + ': ' : 'Nota: '), ult.texto) : null,
         h('div', { class: 'ped-pe' },
           h('div', { class: 'estados', role: 'group', 'aria-label': 'Estado do pedido' },
-            ESTADOS.map(s => h('button', { type: 'button', class: s.c, 'aria-pressed': String(p.estado === s.v), onclick: () => { if (p.estado !== s.v) guardarPedido(p, s.v, nota.value, card); } }, s.v))),
-          h('div', { class: 'ped-nota' }, nota,
-            h('button', { type: 'button', class: 'btn esc peq', onclick: () => guardarPedido(p, p.estado, nota.value, card) }, 'Guardar nota'))));
-      return card;
+            ESTADOS.map(s => h('button', { type: 'button', class: s.c, 'aria-pressed': String(p.estado === s.v), onclick: () => mudarEstado(p, s.v) }, s.v))),
+          h('div', { class: 'ped-info' },
+            h('span', null, `📝 ${ns.filter(n => !n.auto).length}`),
+            ck.length ? h('span', null, `☑ ${ck.filter(c => c.feito).length}/${ck.length}`) : null,
+            (p.links || []).length ? h('span', null, `🔗 ${p.links.length}`) : null,
+            p.local ? h('span', null, '📍') : null,
+            h('button', { type: 'button', class: 'btn esc peq', onclick: () => abrir(p) }, 'Abrir pedido →'))));
     };
     return [topo, avisoLocal, P.erro ? h('div', { class: 'aviso' }, h('span', null, P.erro)) : null,
       h('div', { class: 'ped-filtros' }, filtroBtn('', 'Todos'), ESTADOS.map(s => filtroBtn(s.v, s.v === 'Novo' ? 'Novos' : s.v === 'Em contacto' ? 'Em contacto' : s.v === 'Confirmado' ? 'Confirmados' : 'Recusados', s.c))),
@@ -1029,9 +1125,10 @@
           : h('div', { class: 'peds' }, l.map(cartao))];
   }
   function exportarCsv() {
-    const cols = [['data_envio', 'Data do pedido'], ['nome', 'Nome'], ...CAMPOS_P, ['estado', 'Estado'], ['nota', 'Nota']];
+    const cols = [['data_envio', 'Data do pedido'], ['nome', 'Nome'], ...CAMPOS_P, ['estado', 'Estado'], ['local', 'Local'], ['notas', 'Notas']];
     const cel = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-    const linhas = [cols.map(c => cel(c[1])).join(';'), ...(P.lista || []).map(p => cols.map(c => cel(c[0] === 'data_envio' ? dataHora(p.data_envio) : p[c[0]])).join(';'))];
+    const val = (p, k) => k === 'data_envio' ? dataHora(p.data_envio) : k === 'notas' ? notasDe(p).map(n => (n.t ? dataHora(n.t) + ' – ' : '') + n.texto).join('\n') : p[k];
+    const linhas = [cols.map(c => cel(c[1])).join(';'), ...(P.lista || []).map(p => cols.map(c => cel(val(p, c[0]))).join(';'))];
     const a = h('a', { href: URL.createObjectURL(new Blob(['﻿' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8' })), download: 'pedidos-ecoa.csv' });
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
