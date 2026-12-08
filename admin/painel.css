@@ -204,6 +204,8 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
 dialog p { margin: 0 0 12px; color: var(--ink2); }
 dialog ul { margin: 0 0 16px; padding-left: 20px; }
 dialog .acoes { justify-content: flex-end; }
+.menu-btn, .menu-fechar, .menu-fundo, .cab-sec { display: none; }
+.menu-btn { align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 10px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font-weight: 800; font-size: 14px; color: var(--ink); }
 .carregar { display: grid; place-items: center; height: 100vh; color: var(--ink2); font-weight: 700; }
 
 /* ---------- ecrãs pequenos ---------- */
@@ -383,12 +385,18 @@ dialog .acoes { justify-content: flex-end; }
   .pv-mostrar { display: none; }
 }
 @media (max-width: 760px) {
-  .app { flex-direction: column; height: auto; min-height: 100vh; }
-  .menu { width: auto; flex-direction: row; align-items: center; padding: 10px 12px; gap: 4px; overflow-x: auto; overflow-y: hidden; position: sticky; top: 0; z-index: 20; }
-  .menu .marca { font-size: 22px; padding: 0 8px 0 4px; }
-  .menu .sub, .menu h2 { display: none; }
-  .menu a, .menu button.mi { width: auto; white-space: nowrap; min-height: 40px; padding: 0 12px; font-size: 14px; flex-shrink: 0; }
-  .menu .fim { margin: 0; padding: 0; flex-direction: row; }
+  .app { flex-direction: column; height: auto; min-height: 100vh; min-height: 100dvh; }
+  /* menu como gaveta */
+  .menu { position: fixed; top: 0; bottom: 0; left: 0; z-index: 60; width: min(300px, 84vw); transform: translateX(-102%); transition: transform .25s ease; padding: 18px 14px calc(18px + env(safe-area-inset-bottom)); box-shadow: 8px 0 30px rgba(0,0,0,.25); }
+  .app.menu-aberto .menu { transform: none; }
+  .menu-fundo { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(37,29,51,.45); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .app.menu-aberto .menu-fundo { opacity: 1; pointer-events: auto; }
+  .menu-fechar { display: grid; place-items: center; position: absolute; top: 14px; right: 12px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.1); color: #fff; font-size: 16px; }
+  .menu a, .menu button.mi { min-height: 48px; }
+  .menu-btn { display: inline-flex; }
+  .cab { position: sticky; top: 0; z-index: 20; padding: 8px 12px; min-height: 60px; gap: 10px; }
+  .cab-sec { display: block; margin-right: auto; font-weight: 800; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .cab-txt { display: none; }
   .main { min-height: 0; }
   .corpo { display: block; }
   .editor { padding: 20px 16px 32px; overflow: visible; }
@@ -397,9 +405,17 @@ dialog .acoes { justify-content: flex-end; }
   .item { flex-wrap: wrap; }
   .item .btns { width: 100%; justify-content: flex-end; }
   .valor { grid-template-columns: minmax(0, 1fr); }
-  .pub { position: sticky; bottom: 0; padding: 10px 16px; }
-  .pub .estado { width: 100%; }
-  .cab { padding: 8px 16px; }
+  .pub { position: sticky; bottom: 0; z-index: 20; min-height: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); gap: 8px; flex-wrap: nowrap; box-shadow: 0 -4px 14px rgba(37,29,51,.06); }
+  .pub .estado { font-size: 13px; line-height: 1.3; min-width: 0; }
+  .pub .btn { min-height: 44px; padding: 0 14px; flex-shrink: 0; }
+  .topo { align-items: flex-start; }
+  .acoes { width: 100%; }
+  .acoes .btn { flex: 1 1 auto; justify-content: center; }
+  .item .txt { min-width: 0; flex: 1 1 160px; }
+  .tk-tabs button { padding: 12px 8px 10px; font-size: 14px; }
+  .tk-comp-l { flex-direction: column; align-items: stretch; }
+  .tk-comp-l .btn { justify-content: center; }
+  .limite { flex-wrap: wrap; }
   .cal-dia { min-height: 70px; padding: 3px; }
   .cal.semana { grid-template-columns: minmax(0, 1fr); }
   .cal.semana .cal-dia { min-height: 0; flex-direction: column; }
@@ -412,6 +428,7 @@ dialog .acoes { justify-content: flex-end; }
   .tk-seg button { border-radius: 10px; }
   .tk-cab, .tk-pane { padding-left: 16px; padding-right: 16px; }
   .tk-form-g { grid-template-columns: minmax(0, 1fr); }
+  .toast { bottom: calc(84px + env(safe-area-inset-bottom)); width: max-content; max-width: calc(100% - 24px); font-size: 14px; padding: 10px 16px; border-radius: 14px; }
 }
 
 /* campos do ticket e do pedido manual */

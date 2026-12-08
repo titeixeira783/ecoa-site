@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\]|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})$/.test(location.hostname);
   const FICHEIROS = ['agenda', 'espetaculos', 'galeria', 'percurso', 'parceiros', 'geral'];
   const CORES = [
     { v: 'verde', n: 'Verde', c: '#3fa595' }, { v: 'amarelo', n: 'Amarelo', c: '#e0a514' },
@@ -15,7 +15,8 @@
   const corHex = v => /^#[0-9a-f]{6}$/i.test(v || '') ? v : v === 'auto' ? '#9d93ad' : (CORES.find(c => c.v === v) || CORES[0]).c;
   const MESES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
   const GITAPI = '/.netlify/git/github';
-  const LOCALAPI = 'http://localhost:8081/api/v1';
+  // no telemóvel na mesma rede (ex.: 192.168.1.20:8000) usa o servidor do computador
+  const LOCALAPI = 'http://' + (location.hostname === '[::1]' ? 'localhost' : location.hostname) + ':8081/api/v1';
   const RASCUNHO = 'ecoa-painel-rascunho';
 
   /* ======================= estado ======================= */
@@ -26,7 +27,7 @@
     secao: 'agenda',
     aberto: null,      // { lista, i } item aberto no formulário
     novoItem: false,
-    pv: { modo: localStorage.getItem('ecoa-pv-modo') || 'pc', pag: 0, visivel: localStorage.getItem('ecoa-pv-vis') !== '0' },
+    pv: { modo: localStorage.getItem('ecoa-pv-modo') || (matchMedia('(max-width: 760px)').matches ? 'tm' : 'pc'), pag: 0, visivel: localStorage.getItem('ecoa-pv-vis') !== '0' },
     erros: {},
     tocados: new Set(JSON.parse(localStorage.getItem('ecoa-painel-tocados') || '[]'))
   };
@@ -1281,12 +1282,14 @@
     const y = editorEl.scrollTop;
     editorIn.replaceChildren(...[avisoEl, VISTAS[E.secao]()].flat(9).filter(Boolean));
     const app = $('.app'); if (app) app.classList.toggle('sem-pv', E.secao === 'pedidos');
+    const cs = $('#cab-sec'); if (cs) cs.textContent = (SECOES.find(x => x.id === E.secao) || {}).t || '';
     document.querySelectorAll('.menu [data-s]').forEach(a => { if (a.dataset.s === E.secao) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     const f = document.getElementById('form-aberto');
     if (irAoForm && f) { f.scrollIntoView({ block: 'start', behavior: 'smooth' }); const i = f.querySelector('input,textarea'); if (i) setTimeout(() => i.focus({ preventScroll: true }), 300); }
     else editorEl.scrollTop = y;
   }
   function irPara(s) {
+    fecharMenu();
     if (E.secao === s) return;
     E.secao = s; E.aberto = null; E.novoItem = false;
     history.replaceState(null, '', '#' + s);
@@ -1296,8 +1299,13 @@
     pv.preencherSel(); if (E.pv.visivel || pv.el.classList.contains('aberto')) pv.atualizar(true);
   }
 
+  // menu no telemóvel: abre por cima, como uma gaveta
+  function abrirMenu() { const a = $('.app'); if (!a) return; a.classList.add('menu-aberto'); const b = $('#menu-btn'); if (b) b.setAttribute('aria-expanded', 'true'); const x = $('.menu a[aria-current]') || $('.menu a'); if (x) x.focus({ preventScroll: true }); }
+  function fecharMenu() { const a = $('.app'); if (!a || !a.classList.contains('menu-aberto')) return; a.classList.remove('menu-aberto'); const b = $('#menu-btn'); if (b) b.setAttribute('aria-expanded', 'false'); }
+
   function montar() {
-    const nav = h('nav', { class: 'menu', 'aria-label': 'Menu do painel' },
+    const nav = h('nav', { class: 'menu', id: 'menu', 'aria-label': 'Menu do painel' },
+      h('button', { type: 'button', class: 'menu-fechar', 'aria-label': 'Fechar menu', onclick: fecharMenu }, '✕'),
       h('div', { class: 'marca', 'aria-label': 'ECOA' }, h('b', null, 'E'), h('b', null, 'C'), h('b', null, 'O'), h('b', null, 'A')),
       h('div', { class: 'sub' }, LOCAL ? 'Painel · no computador' : 'Painel do site'),
       SECOES.map(s => [
@@ -1329,11 +1337,15 @@
     const sino = h('button', { type: 'button', id: 'sino', class: 'sino', onclick: () => irPara('pedidos') },
       h('span', { html: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z"/></svg>' }),
       h('span', { class: 'n', hidden: true }));
-    const cab = h('header', { class: 'cab' }, h('span', { id: 'cab-txt', class: 'cab-txt' }), sino);
-    const app = h('div', { class: 'app' }, nav, h('div', { class: 'main' }, cab, corpo, barra), mostrarPv);
+    const menuBtn = h('button', { type: 'button', id: 'menu-btn', class: 'menu-btn', 'aria-controls': 'menu', 'aria-expanded': 'false', onclick: abrirMenu },
+      h('span', { html: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>' }), h('span', null, 'Menu'));
+    const cab = h('header', { class: 'cab' }, menuBtn, h('span', { id: 'cab-sec', class: 'cab-sec' }), h('span', { id: 'cab-txt', class: 'cab-txt' }), sino);
+    const fundo = h('div', { class: 'menu-fundo', onclick: fecharMenu });
+    const app = h('div', { class: 'app' }, nav, fundo, h('div', { class: 'main' }, cab, corpo, barra), mostrarPv);
     document.getElementById('painel').replaceChildren(app);
     if (!E.pv.visivel) pvEl.hidden = true;
 
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') fecharMenu(); });
     window.addEventListener('beforeunload', e => { if (alterados().length) { e.preventDefault(); e.returnValue = ''; } });
     window.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (alterados().length) publicar(); } });
   }
