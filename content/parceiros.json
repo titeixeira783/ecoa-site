@@ -1,0 +1,13 @@
+{
+  "titulo": "Com quem já trabalhámos",
+  "itens": [
+    { "nome": "Município da Póvoa de Lanhoso", "logo": "/images/uploads/logo-municipio-povoa-de-lanhoso.svg", "link": "https://www.povoadelanhoso.pt/" },
+    { "nome": "Escola do Bosque", "logo": "/images/uploads/logo-escola-do-bosque.jpg", "link": "https://www.instagram.com/escoladobosque.pt/" },
+    { "nome": "Arte Não Pede Descanso", "logo": "/images/uploads/logo-arte-nao-pede-descanso.jpg", "link": "https://www.instagram.com/artenaopededescanso/" },
+    { "nome": "Espaço Jovem da Póvoa de Lanhoso", "logo": "/images/uploads/logo-espaco-jovem.jpg", "link": "https://www.instagram.com/juventude_cmpl/" },
+    { "nome": "Biblioteca Municipal de Amares", "logo": "/images/uploads/logo-biblioteca-amares.jpg", "link": "https://biblioamares.pt/" },
+    { "nome": "Agrupamento de Escolas da Póvoa de Lanhoso", "logo": "/images/uploads/logo-aepl.gif", "link": "https://aepl.edu.pt/" },
+    { "nome": "Agrupamento de Escolas Gonçalo Sampaio", "logo": "/images/uploads/logo-ae-goncalo-sampaio.png", "link": "https://www.agoncalosampaio.pt/" },
+    { "nome": "EPAVE", "logo": "/images/uploads/logo-epave.png", "link": "https://epave.pt/" }
+  ]
+}

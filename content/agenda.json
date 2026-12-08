@@ -1,0 +1,22 @@
+{
+  "eventos": [
+    {
+      "data": "2026-12-06",
+      "hora": "10h30",
+      "titulo": "Natal na Avó Mimi",
+      "local": "Tenda de Natal, Praça Engenheiro Armando Rodrigues, Póvoa de Lanhoso",
+      "descricao": "Uma manhã de domingo em família, com cheirinho a Natal.",
+      "link": "",
+      "cor": "vermelho"
+    },
+    {
+      "data": "2026-12-13",
+      "hora": "10h00",
+      "titulo": "Um Conto de Natal no Bosque",
+      "local": "Escola do Bosque, Póvoa de Lanhoso",
+      "descricao": "O Carteiro e a Duende, seguidos da oficina Globos de Natal em família. Inscrições pela Escola do Bosque.",
+      "link": "https://www.instagram.com/escoladobosque.pt/",
+      "cor": "verde"
+    }
+  ]
+}

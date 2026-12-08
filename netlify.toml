@@ -1,0 +1,18 @@
+# Site estático: não há passo de compilação. O Netlify publica a pasta tal como está.
+[build]
+  publish = "."
+
+# Função do painel "Pedidos recebidos" (/admin/pedidos.html)
+[functions]
+  directory = "netlify/functions"
+
+# Os conteúdos editados no painel aparecem logo (sem cache antiga)
+[[headers]]
+  for = "/content/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"

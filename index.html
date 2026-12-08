@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECOA Encontros Criativos</title>
+<meta name="claude:search" content="Website de uma associação cultural sem fins lucrativos que cria espetáculos, contos e animações interativas para famílias, escolas e comunidade. Tem apresentação, catálogo de espetáculos com ficha técnica, agenda, percurso, parceiros e formulário de pedido de reserva. Visual claro e colorido, com letras grandes e ondas concêntricas, ao estilo de um cartaz de teatro.">
+<meta name="description" content="ECOA, Encontros Criativos com Arte: associação cultural da Póvoa de Lanhoso que cria espetáculos, contos e animações para famílias, escolas e comunidade.">
+<meta property="og:title" content="ECOA · Encontros Criativos com Arte">
+<meta property="og:description" content="Espetáculos, contos e animações para famílias, escolas e comunidade. Póvoa de Lanhoso, Braga.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23fff' stroke='%238b63c9' stroke-width='4'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia' font-size='34' fill='%23d8463b'%3EE%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="logo" href="#topo" aria-label="ECOA, início"><b>E</b><b>C</b><b>O</b><b>A</b></a>
+    <nav class="links" aria-label="Principal">
+      <a href="#sobre">Sobre</a>
+      <a href="#espetaculos">Espetáculos</a>
+      <a href="#agenda">Agenda</a>
+      <a href="#percurso">Percurso</a>
+      <a href="#galeria">Galeria</a>
+      <a href="#reservas" class="pill">Reservas</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="band hero" id="topo">
+  <div class="wrap hero-top">
+    <div>
+      <p class="tag" data-c="etiqueta">Associação sem fins lucrativos · Póvoa de Lanhoso, Braga</p>
+      <h1 data-c="titulo">Encontros Criativos com Arte</h1>
+    </div>
+    <div class="hero-side">
+      <p data-c="introducao">Um espaço criativo onde a arte cria pontes e ecoa.</p>
+      <div class="ctas">
+        <a class="btn fill" href="#espetaculos">Ver espetáculos</a>
+        <a class="btn" href="#reservas">Pedir reserva</a>
+      </div>
+    </div>
+  </div>
+  <div class="rings" aria-hidden="true"><svg id="rings"></svg></div>
+</section>
+
+<section class="band values" aria-label="O que nos move">
+  <div class="wrap vgrid" id="valores"></div>
+</section>
+
+<section class="band about" id="sobre">
+  <div class="wrap about-in">
+    <div>
+      <h2 data-c="sobre_titulo">Arte que cria pontes</h2>
+      <div class="about-pic" id="sobre-foto"></div>
+    </div>
+    <div class="prose" id="sobre-texto"></div>
+  </div>
+</section>
+
+<section class="band shows" id="espetaculos">
+  <div class="wrap">
+    <div class="head">
+      <h2 data-c="espetaculos_titulo">Espetáculos</h2>
+      <p class="lede" data-c="espetaculos_intro"></p>
+    </div>
+    <div class="sgrid" id="showlist"></div>
+  </div>
+</section>
+
+<section class="band agenda" id="agenda">
+  <div class="wrap agenda-in">
+    <div>
+      <h2>Agenda</h2>
+      <p class="lede" data-c="agenda_intro"></p>
+    </div>
+    <div id="evlist"></div>
+  </div>
+</section>
+
+<section class="band path" id="percurso">
+  <div class="wrap">
+    <h2 data-c="percurso_titulo">O nosso percurso</h2>
+    <div class="tl" id="tl"></div>
+  </div>
+</section>
+
+<section class="band gallery" id="galeria">
+  <div class="wrap">
+    <h2 id="gal-titulo">Galeria</h2>
+    <p class="gal-intro" id="gal-intro"></p>
+    <div id="gallist"></div>
+  </div>
+  <dialog class="lightbox" id="lightbox" aria-label="Foto ampliada"><button type="button" aria-label="Fechar">&times;</button><img alt=""></dialog>
+</section>
+
+<section class="band partners" id="parceiros">
+  <div class="wrap">
+    <h2 id="parc-titulo">Com quem já trabalhámos</h2>
+    <div class="plist" id="plist"></div>
+  </div>
+</section>
+
+<section class="band contact" id="reservas">
+  <div class="wrap contact-in">
+    <div>
+      <h2>Vamos criar um encontro juntos?</h2>
+      <p class="lede">Conta-nos o que procuras: escola, evento, data e número de pessoas. Respondemos com disponibilidade, condições e tudo o que precisas para preparar o dia.</p>
+      <div class="cards" id="contactos"></div>
+    </div>
+
+    <form class="form" name="reserva" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="form-reserva">
+      <input type="hidden" name="form-name" value="reserva">
+      <p class="hp"><label>Não preencher <input name="bot-field"></label></p>
+      <div class="row2">
+        <label for="f-nome"><span>Nome<i>*</i></span><input id="f-nome" name="nome" required autocomplete="name"></label>
+        <label for="f-entidade">Entidade<input id="f-entidade" name="entidade" autocomplete="organization"></label>
+      </div>
+      <div class="row2">
+        <label for="f-email"><span>Email<i>*</i></span><input id="f-email" name="email" type="email" required autocomplete="email"></label>
+        <label for="f-tel">Telefone<input id="f-tel" name="telefone" type="tel" autocomplete="tel"></label>
+      </div>
+      <label for="f-esp">Espetáculo<select id="f-esp" name="espetaculo"><option value="">Ainda não sei / outro</option></select></label>
+      <div class="row2">
+        <label for="f-data">Data pretendida<input id="f-data" name="data" type="date"></label>
+        <label for="f-pub">Nº de pessoas<input id="f-pub" name="publico" type="number" min="1" inputmode="numeric"></label>
+      </div>
+      <label for="f-msg">Mensagem<textarea id="f-msg" name="mensagem" rows="4" placeholder="Local, idades, horário, ou qualquer outra informação útil"></textarea></label>
+      <button class="btn fill" type="submit">Enviar pedido</button>
+      <p class="fmsg" id="fmsg" role="status"></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span><span class="logo small"><b>E</b><b>C</b><b>O</b><b>A</b></span> <span data-c="nome_completo">Encontros Criativos com Arte</span></span>
+    <span id="rodape">Associação sem fins lucrativos</span>
+  </div>
+</footer>
+
+<script src="assets/tema.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/reveal.js"></script>
+</body>
+</html>

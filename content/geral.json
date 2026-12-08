@@ -1,0 +1,31 @@
+{
+  "nome": "ECOA",
+  "nome_completo": "Encontros Criativos com Arte",
+  "etiqueta": "Associação sem fins lucrativos · Póvoa de Lanhoso, Braga",
+  "titulo": "Encontros Criativos com Arte",
+  "introducao": "Um espaço criativo onde a arte cria pontes e ecoa. Fazemos espetáculos, contos e animações para famílias, escolas e comunidade.",
+  "sobre_titulo": "Arte que cria pontes",
+  "sobre_texto": "A ECOA é uma associação juvenil e cultural da Póvoa de Lanhoso. Criamos encontros onde a arte junta pessoas: espetáculos para a infância, animações interativas, festivais e momentos à medida para escolas, municípios e instituições.\n\nGostamos de projetos em que o público participa, em que miúdos e graúdos fazem parte da história. E levamos a voz da juventude da nossa comunidade a encontros por todo o país.",
+  "sobre_foto": "/images/uploads/ecoa-sobre.jpg",
+  "valores": [
+    { "titulo": "Bem-estar", "texto": "A arte como forma de cuidar, abrandar e sentir.", "cor": "verde" },
+    { "titulo": "Comunidade", "texto": "Projetos feitos com e para quem vive aqui.", "cor": "amarelo" },
+    { "titulo": "Conexões", "texto": "Pessoas que chegam sem saber o que vai acontecer e saem a sorrir.", "cor": "lilas" },
+    { "titulo": "Cultura", "texto": "Levar a cultura a todo o lado, descentralizando-a.", "cor": "vermelho" }
+  ],
+  "espetaculos_titulo": "Espetáculos",
+  "espetaculos_intro": "Levamos os nossos espetáculos a escolas, jardins de infância, bibliotecas, municípios, empresas e eventos, em todo o país. Condições e orçamento sob consulta.",
+  "agenda_intro": "Onde nos podes encontrar nos próximos tempos. O calendário completo é também anunciado no Instagram.",
+  "percurso_titulo": "O nosso percurso",
+  "tema": "nenhum",
+  "tema_faixa": "",
+  "contactos": {
+    "email": "",
+    "telefone": "",
+    "instagram": "ecoa_associacao",
+    "facebook_url": "",
+    "facebook_nome": "ECOA - Encontros Criativos com Arte",
+    "localidade": "Póvoa de Lanhoso, Braga"
+  },
+  "creditos_foto": ""
+}

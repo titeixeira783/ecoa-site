@@ -1,0 +1,90 @@
+{
+  "titulo": "Galeria",
+  "intro": "Alguns dos momentos que já vivemos com o público.",
+  "itens": [
+    {
+      "titulo": "Natal na Avó Mimi",
+      "quando": "Dezembro 2026",
+      "texto": "Tenda de Natal, Póvoa de Lanhoso.",
+      "cor": "vermelho",
+      "fotos": [
+        {
+          "foto": "/images/uploads/galeria/natal-na-avo-mimi-1.jpg",
+          "autor": ""
+        },
+        {
+          "foto": "/images/uploads/galeria/natal-na-avo-mimi-2.jpg",
+          "autor": ""
+        },
+        {
+          "foto": "/images/uploads/galeria/natal-na-avo-mimi-3.jpg",
+          "autor": ""
+        },
+        {
+          "foto": "/images/uploads/galeria/natal-na-avo-mimi-4.jpg",
+          "autor": ""
+        }
+      ]
+    },
+    {
+      "titulo": "Pano para Curtas",
+      "quando": "Setembro 2026",
+      "texto": "Primeira edição do festival de curtas-metragens, com o projeto Arte Não Pede Descanso, no Espaço Jovem.",
+      "cor": "lilas",
+      "fotos": [
+        {
+          "foto": "/images/uploads/galeria/pano-para-curtas-1.jpg",
+          "autor": ""
+        },
+        {
+          "foto": "/images/uploads/galeria/pano-para-curtas-2.jpg",
+          "autor": ""
+        },
+        {
+          "foto": "/images/uploads/galeria/pano-para-curtas-3.jpg",
+          "autor": ""
+        },
+        {
+          "foto": "/images/uploads/galeria/pano-para-curtas-4.jpg",
+          "autor": ""
+        },
+        {
+          "foto": "/images/uploads/galeria/pano-para-curtas-5.jpg",
+          "autor": ""
+        },
+        {
+          "foto": "/images/uploads/galeria/pano-para-curtas-6.jpg",
+          "autor": ""
+        },
+        {
+          "foto": "/images/uploads/galeria/pano-para-curtas-7.jpg",
+          "autor": ""
+        }
+      ]
+    },
+    {
+      "titulo": "Natal 2025",
+      "quando": "Dezembro 2025",
+      "texto": "A magia do Natal passado, com miúdos e graúdos.",
+      "cor": "verde",
+      "fotos": [
+        {
+          "foto": "/images/uploads/galeria/natal-2025-1.jpg",
+          "autor": ""
+        },
+        {
+          "foto": "/images/uploads/galeria/natal-2025-2.jpg",
+          "autor": ""
+        },
+        {
+          "foto": "/images/uploads/galeria/natal-2025-3.jpg",
+          "autor": ""
+        },
+        {
+          "foto": "/images/uploads/galeria/natal-2025-4.jpg",
+          "autor": ""
+        }
+      ]
+    }
+  ]
+}

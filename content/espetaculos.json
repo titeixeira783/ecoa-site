@@ -1,0 +1,49 @@
+{
+  "itens": [
+    {
+      "titulo": "Natal na Avó Mimi",
+      "tipo": "Espetáculo",
+      "temporada": "Natal",
+      "cor": "vermelho",
+      "visivel": true,
+      "sinopse": "Chegou o Natal e a Clara vai passar o dia com a sua Avó Mimi. Entre doces, tachos, panos e muitas brincadeiras, as duas preparam a cozinha para a noite mais mágica do ano, com a ajuda muito especial do público. Mas será que tudo vai correr como planeado? Uma história divertida e ternurenta sobre Natal, memórias, família e a magia que é estarmos juntos.",
+      "publico": "Maiores de 5 anos",
+      "duracao": "35 a 40 minutos",
+      "lotacao": "",
+      "espaco": "",
+      "ficha_tecnica": "",
+      "foto": "/images/uploads/espetaculo-natal-avo-mimi.jpg",
+      "dossier": ""
+    },
+    {
+      "titulo": "O Carteiro e a Duende Mágica",
+      "tipo": "Animação interativa",
+      "temporada": "Natal",
+      "cor": "verde",
+      "visivel": true,
+      "sinopse": "Será que o Carteiro perdeu as cartas de Natal, ou será que já ninguém escreve cartas? A sua missão está em risco! Para o ajudar aparece uma Duende muito divertida e mágica, só que um bocadinho trapalhona. Entre magia, gargalhadas e muitas confusões, começa uma verdadeira missão de Natal em que o público é convidado a participar.",
+      "publico": "Público geral",
+      "duracao": "1 hora",
+      "lotacao": "",
+      "espaco": "",
+      "ficha_tecnica": "",
+      "foto": "/images/uploads/espetaculo-carteiro-duende.jpg",
+      "dossier": ""
+    },
+    {
+      "titulo": "Cartas de Natal",
+      "tipo": "Mini-conto",
+      "temporada": "Natal",
+      "cor": "lilas",
+      "visivel": true,
+      "sinopse": "O Carteiro já quase não recebe cartas. Num mundo onde tudo acontece através de ecrãs, será que ainda há lugar para as cartas de Natal? Com a ajuda de uma Elfa cheia de magia, descobre que há palavras capazes de chegar onde nenhuma mensagem digital consegue: ao coração.",
+      "publico": "Dos 2 aos 5 anos",
+      "duracao": "20 minutos",
+      "lotacao": "",
+      "espaco": "",
+      "ficha_tecnica": "",
+      "foto": "/images/uploads/espetaculo-cartas-de-natal.jpg",
+      "dossier": ""
+    }
+  ]
+}

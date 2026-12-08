@@ -1,0 +1,365 @@
+/* VOICE occasion: a warm community theatre company for families
+   IDEA a theatre poster where "ECOA" sends out echo rings, one per logo colour
+   PICTURE large four-colour ECOA lettering with rippling rings on a light ground
+   COLOUR white ground, ink plum, pale tints of teal / yellow / lilac / red for bands
+   TYPE DM Serif Display + Nunito Sans
+   LAYOUT title band over full-width rings; sections alternate white and pale tints */
+
+:root{
+  --bg:#ffffff;--ink:#251d33;--soft:#5d556b;--line:#ebe6f0;
+  --t:#3fa595;--y:#f0b92a;--v:#8b63c9;--r:#d8463b;
+  --t-bg:#eaf6f3;--y-bg:#fff6dd;--v-bg:#f3eefb;--r-bg:#fdeeec;
+  --y-d:#e0a514;              /* amarelo mais escuro, para texto e linhas */
+  --card:#ffffff;             /* fundo dos cartões e do formulário */
+  --btn:var(--ink);--on-btn:#ffffff; /* botões cheios */
+  --nav-bg:rgba(255,255,255,.92);
+  color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h2{font-size:clamp(32px,4.4vw,48px)}
+h3{font-size:26px}
+p{margin:0 0 1em;max-width:64ch}
+a{color:inherit}
+.band{padding-block:clamp(44px,6vw,88px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--soft);font-size:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;font:800 16px "Nunito Sans",sans-serif;text-decoration:none;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.fill{background:var(--btn);border-color:var(--btn);color:var(--on-btn)}
+:focus-visible{outline:3px solid var(--v);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:10;background:var(--nav-bg);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding:10px max(5vw,16px)}
+.logo{font-family:"DM Serif Display",serif;font-size:30px;text-decoration:none;letter-spacing:.02em;line-height:1}
+.logo b{font-weight:400}
+.logo b:nth-child(1){color:var(--t)}.logo b:nth-child(2){color:var(--y)}.logo b:nth-child(3){color:var(--v)}.logo b:nth-child(4){color:var(--r)}
+.logo.small{font-size:22px}
+.links{display:flex;gap:4px 20px;flex-wrap:wrap;align-items:center}
+.links a{text-decoration:none;font-weight:600;padding:8px 0;border-bottom:2px solid transparent}
+.links a:hover{border-color:var(--y)}
+.links a.pill{background:var(--btn);color:var(--on-btn);padding:7px 16px;border-radius:999px;border:0;display:inline-flex;align-items:center;min-height:44px}
+.logo{display:inline-flex;align-items:center;min-height:44px}
+/* telemóvel: linha 1 = logótipo + Reservas; linha 2 = restantes links, com área de toque de 44px */
+@media(max-width:600px){
+  html{scroll-padding-top:110px}
+  .nav-in{position:relative;display:block;padding-block:6px}
+  .logo{display:inline-flex;align-items:center;min-height:44px}
+  .links{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:0 10px;font-size:15px;overflow-x:auto;scrollbar-width:none}
+  .links::-webkit-scrollbar{display:none}
+  .links a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+  .links a.pill{position:absolute;top:6px;right:max(5vw,16px);min-height:44px;padding:0 18px}
+  .links a:not(.pill){white-space:nowrap;flex:none}
+}
+@media(max-width:380px){.links{font-size:14px;gap:0 6px}}
+
+/* hero */
+.hero{padding-bottom:0;background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 55%,var(--v-bg) 100%)}
+.hero-top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.hero h1{font-size:clamp(40px,5.6vw,68px)}
+.tag{font-weight:800;color:var(--v);margin-bottom:14px}
+.hero-side p{color:var(--soft)}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.rings{position:relative;height:clamp(240px,32vw,400px);margin-top:24px}
+.rings svg{position:absolute;inset:0;width:100%;height:100%}
+.ring{fill:none;stroke-width:3;transform-box:fill-box;transform-origin:center;animation:ripple 6s ease-out infinite}
+@keyframes ripple{0%{opacity:0;transform:scale(.6)}20%{opacity:.9}100%{opacity:0;transform:scale(1.25)}}
+@media(max-width:760px){.hero-top{grid-template-columns:1fr}}
+
+/* valores */
+.values{background:var(--y-bg)}
+.vgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.val{padding-top:20px;border-top:4px solid var(--c)}
+.val h3{font-size:24px;margin-bottom:6px}
+.val p{color:var(--soft);margin:0;font-size:16px}
+@media(max-width:820px){.vgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px}}
+
+/* sobre */
+.about-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 64px;align-items:start}
+.about-pic{margin-top:28px;border-radius:24px;overflow:hidden;aspect-ratio:4/3;background:var(--t-bg)}
+.about-pic img{width:100%;height:100%;object-fit:cover}
+.about-pic:empty{display:none}
+.prose p{font-size:18px}
+@media(max-width:760px){.about-in{grid-template-columns:1fr}}
+
+/* espetáculos */
+.shows{background:var(--t-bg)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 48px;align-items:end;margin-bottom:32px}
+.head .lede{margin:0}
+@media(max-width:760px){.head{grid-template-columns:1fr}}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px}
+.show{background:var(--card);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 0 var(--line)}
+.show .pic{aspect-ratio:16/9;background:var(--cb);position:relative;overflow:hidden}
+.show .pic img{width:100%;height:100%;object-fit:cover;object-position:center 22%}
+.show .pic svg{position:absolute;inset:0;width:100%;height:100%}
+.show .body{padding:22px;display:flex;flex-direction:column;gap:12px;flex:1}
+.show h3{font-size:28px}
+.show p{margin:0;color:var(--soft);font-size:16px}
+.kind{font-size:14px;font-weight:800;color:var(--c)}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:14px;font-weight:700;padding:5px 12px;border-radius:999px;background:var(--cb);white-space:nowrap}
+.show details{border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+.show summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;align-items:center}
+.show dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:8px 0 0;font-size:15px}
+.show dt{font-weight:800}
+.show dd{margin:0;color:var(--soft);white-space:pre-line}
+.show .acts{display:flex;gap:10px;flex-wrap:wrap}
+.show .acts .btn{min-height:44px;padding:0 18px;font-size:15px}
+
+/* agenda */
+.agenda-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:32px 64px}
+.agenda-in .lede{margin-top:16px}
+.ev{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 24px;padding:22px 0;border-top:1px solid var(--line)}
+.ev:last-child{border-bottom:1px solid var(--line)}
+.date{font-family:"DM Serif Display",serif;font-size:52px;line-height:.95;color:var(--c);text-align:center;min-width:2.2em}
+.date small{display:block;font:800 14px "Nunito Sans",sans-serif;color:var(--ink)}
+.ev h3{font-size:26px;margin-bottom:6px}
+.ev p{margin:0 0 4px;color:var(--soft);font-size:16px}
+.ev .when{font-weight:700;color:var(--ink)}
+.ev a{font-weight:700;display:inline-flex;align-items:center;min-height:44px}
+.past{opacity:.5}
+.badge{display:inline-block;font:800 13px "Nunito Sans",sans-serif;padding:2px 10px;border-radius:999px;border:1px solid currentColor;margin-left:8px;vertical-align:middle}
+.empty{color:var(--soft);padding:22px 0;border-top:1px solid var(--line)}
+@media(max-width:760px){.agenda-in{grid-template-columns:1fr}}
+
+/* percurso */
+.path{background:var(--v-bg)}
+.path h2{margin-bottom:36px}
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:28px 22px}
+.step{padding-top:18px;border-top:4px solid var(--c)}
+.step .m{font-weight:800;color:var(--c);font-size:15px}
+.step h3{font-size:24px;margin:6px 0 10px}
+.step p{color:var(--soft);font-size:16px;margin:0}
+.step img{border-radius:14px;margin-top:12px;aspect-ratio:4/3;object-fit:cover;width:100%}
+
+/* parceiros */
+.partners h2{margin-bottom:24px}
+.plist{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:grab;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.plist::-webkit-scrollbar{display:none}
+.plist.dragging{cursor:grabbing}
+.plist a,.plist img{-webkit-user-drag:none}
+.ptrack{display:flex;width:max-content}
+.pgroup{display:flex;gap:12px;padding-right:12px;flex-shrink:0}
+@media(prefers-reduced-motion:reduce){.plist{-webkit-mask-image:none;mask-image:none;cursor:auto}.ptrack{width:auto}.pgroup{flex-wrap:wrap}.pgroup[aria-hidden]{display:none}}
+.plist a,.plist span.p{white-space:nowrap;display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:8px 20px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-weight:700}
+.plist img{height:36px;width:auto}
+.plist a:hover{border-color:var(--v)}
+
+/* contactos + formulário */
+.contact{background:var(--r-bg)}
+.contact-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px 64px;align-items:start}
+.contact h2{font-size:clamp(34px,4.6vw,54px);margin-bottom:18px}
+.cards{display:grid;gap:12px;margin-top:8px}
+.ccard{display:flex;gap:14px;align-items:center;padding:14px 18px;border-radius:18px;background:var(--card);text-decoration:none;transition:transform .15s}
+a.ccard:hover{transform:translateX(4px)}
+.ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--c);color:#fff}
+.ccard strong{display:block}
+.ccard span{color:var(--soft);font-size:15px;overflow-wrap:anywhere}
+.ccard .ic{color:#fff}
+.ic.ig{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%)}
+.ic.fb{background:#0866FF}
+.form{background:var(--card);border-radius:24px;padding:clamp(20px,3vw,32px);display:grid;gap:14px}
+.form label{display:grid;gap:6px;font-weight:700;font-size:15px}
+.form label i{color:var(--r);margin-left:2px;font-style:normal}
+.form input,.form select,.form textarea{font:16px "Nunito Sans",sans-serif;padding:11px 14px;border:1.5px solid #d8d1e2;border-radius:12px;background:#fff;color:var(--ink);width:100%;min-height:46px}
+.form input:focus,.form select:focus,.form textarea:focus{border-color:var(--v);outline:none;box-shadow:0 0 0 3px var(--v-bg)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.hp{position:absolute;left:-9999px}
+.fmsg{margin:0;font-weight:700}
+.fmsg.ok{color:var(--t)}
+.fmsg.err{color:var(--r)}
+@media(max-width:860px){.contact-in{grid-template-columns:1fr}}
+@media(max-width:520px){.row2{grid-template-columns:1fr}}
+
+/* rodapé */
+.foot{background:var(--y-bg);color:var(--soft);padding:26px max(5vw,16px);font-size:15px}
+.foot-in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+
+/* galeria */
+.gallery h2{margin-bottom:10px}
+.gal-intro{color:var(--soft);margin:0 0 8px;font-size:18px}
+.galitem{margin-top:36px}
+.galitem header{border-left:4px solid var(--c);padding-left:14px;margin-bottom:14px}
+.galitem .m{font-weight:800;color:var(--c);font-size:15px}
+.galitem h3{font-size:26px;margin:4px 0}
+.galitem p{margin:0;color:var(--soft);font-size:16px}
+.gphotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
+.gphotos a{display:block;border-radius:12px;overflow:hidden}
+.gphotos img{width:100%;aspect-ratio:1;object-fit:cover;object-position:center 25%;display:block;transition:transform .25s}
+.gphotos a:hover img{transform:scale(1.04)}
+.lightbox{border:0;padding:0;background:transparent;max-width:94vw;max-height:94vh;overflow:visible}
+.lightbox::backdrop{background:rgba(20,16,30,.88)}
+.lightbox img{max-width:94vw;max-height:90vh;display:block;border-radius:10px}
+.lightbox button{position:absolute;top:-14px;right:-14px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-size:24px;line-height:1;cursor:pointer}
+/* galeria no telemóvel: 2 fotos por linha; botão de fechar dentro do ecrã e com 44px */
+@media(max-width:600px){
+  .gphotos{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .lightbox button{top:8px;right:8px;width:44px;height:44px}
+}
+
+/* galeria: botão «ver mais» e página da galeria */
+.gwrap{position:relative}
+.gmore{position:absolute;right:12px;bottom:12px;padding:10px 18px;border-radius:999px;background:var(--c);color:#fff;font-weight:800;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.18);opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s}
+.galitem:hover .gmore,.gmore:focus-visible{opacity:1;transform:none}
+@media (hover:none){.gmore{opacity:1;transform:none;position:static;display:inline-block;margin-top:12px}}
+.gall{margin:36px 0 0}
+.galpage{padding-top:40px}
+.galpage .back{display:inline-block;margin-bottom:18px;font-weight:700}
+.galitem{scroll-margin-top:90px}
+
+/* animações ao fazer scroll (assets/reveal.js) */
+.js-rv .rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--rv-d,0ms);will-change:opacity,transform}
+.js-rv .rv.rv-zoom{transform:translateY(16px) scale(.94)}
+.js-rv .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.js-rv .rv{opacity:1;transform:none;transition:none}}
+
+/* galeria: autor da foto na foto ampliada */
+.lightbox .lb-cap{margin:8px 2px 0;color:#b9b6c2;font-size:13px;text-align:right}
+
+/* ---------- temas da época (escolhidos no painel: Textos e contactos → Tema da época) ----------
+   Cada tema muda as cores de todo o site (fundo, texto, cores de destaque, botões, menu e rodapé)
+   e acrescenta decorações no topo. As decorações são só visuais (aria-hidden, sem cliques)
+   e ficam paradas com "reduzir movimento". */
+
+/* Natal: vermelho profundo, verde-pinheiro e dourado sobre creme quente */
+html[data-tema="natal"]{
+  --bg:#fffaf1;--ink:#2a1714;--soft:#5e4943;--line:#eee0d0;
+  --t:#1e6b47;--y:#d4a02c;--y-d:#9a6b0c;--v:#7d2433;--r:#b81f2a;
+  --t-bg:#e7f1ea;--y-bg:#f9efd9;--v-bg:#f5e7e7;--r-bg:#fbe8e5;
+  --card:#ffffff;--btn:#b81f2a;--on-btn:#ffffff;--nav-bg:rgba(255,250,241,.94);
+}
+/* Páscoa: pastéis suaves (lilás, menta, amarelo-manteiga, rosa) */
+html[data-tema="pascoa"]{
+  --bg:#fffdf7;--ink:#2e3140;--soft:#575c6e;--line:#ebe8f2;
+  --t:#2f7a62;--y:#efc75e;--y-d:#8a6608;--v:#7158ba;--r:#b5466a;
+  --t-bg:#e6f5ee;--y-bg:#fff5d6;--v-bg:#f0ebfb;--r-bg:#fdebf1;
+  --card:#ffffff;--btn:#6a54b3;--on-btn:#ffffff;--nav-bg:rgba(255,253,247,.94);
+}
+/* Carnaval: cores vivas e saturadas */
+html[data-tema="carnaval"]{
+  --bg:#fffdf8;--ink:#1c1838;--soft:#47436b;--line:#ebe6f7;
+  --t:#007780;--y:#ffb703;--y-d:#9c5c00;--v:#6d28d9;--r:#e11d63;
+  --t-bg:#dff5f6;--y-bg:#fff1cc;--v-bg:#efe6ff;--r-bg:#ffe4ee;
+  --card:#ffffff;--btn:#6d28d9;--on-btn:#ffffff;--nav-bg:rgba(255,253,248,.94);
+}
+/* 25 de Abril: vermelho-cravo e verde sobre branco-sujo */
+html[data-tema="abril"]{
+  --bg:#fbf8f3;--ink:#221d1c;--soft:#57504d;--line:#ece4dc;
+  --t:#2e7d32;--y:#d9a200;--y-d:#8f6a00;--v:#8e1c1c;--r:#c62828;
+  --t-bg:#e7f2e8;--y-bg:#fbf1d4;--v-bg:#f5e3e3;--r-bg:#fce6e4;
+  --card:#ffffff;--btn:#c62828;--on-btn:#ffffff;--nav-bg:rgba(251,248,243,.94);
+}
+html[data-tema]{background:var(--bg)}
+html[data-tema] body{background:var(--bg)}
+
+/* faixa com a mensagem do tema */
+.tema-faixa{position:relative;display:flex;justify-content:center;align-items:center;min-height:44px;padding:6px 56px;background:var(--btn,var(--ink));color:var(--on-btn,#fff);font-weight:800;font-size:15px;text-align:center}
+.tema-faixa p{margin:0;max-width:none}
+.tema-faixa button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:inherit;font-size:26px;line-height:1;cursor:pointer;border-radius:50%}
+[data-tema="natal"] .tema-faixa{background:linear-gradient(90deg,#1e6b47,#b81f2a)}
+[data-tema="carnaval"] .tema-faixa{background:linear-gradient(90deg,#6d28d9,#e11d63 55%,#b36b00)}
+[data-tema="pascoa"] .tema-faixa{background:#6a54b3}
+[data-tema="abril"] .tema-faixa{background:#c62828}
+
+/* decorações do topo */
+[data-tema] .hero{position:relative;overflow:hidden}
+[data-tema] .hero>*:not(.tema-deco){position:relative;z-index:1}
+.tema-deco{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.tema-deco .d{position:absolute;display:block}
+@keyframes tema-cai{from{transform:translateY(-12vh) rotate(0)}to{transform:translateY(110vh) rotate(var(--rot,180deg))}}
+@keyframes tema-flutua{50%{transform:translateY(-8px) rotate(var(--rot,6deg))}}
+
+/* Natal: neve suave e estrela dourada no logótipo */
+[data-tema="natal"] .hero{background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 50%,var(--r-bg) 100%)}
+[data-tema="natal"] .logo::after{content:"★";color:var(--y);font-size:.55em;margin:-.7em 0 0 3px}
+[data-tema="natal"] .tema-deco .d{top:0;left:var(--x);width:var(--s);color:#a9bccf;opacity:.8;animation:tema-cai var(--dur) linear infinite;animation-delay:var(--del)}
+[data-tema="natal"] .tema-deco .d:nth-child(4n){color:var(--r);opacity:.4}
+[data-tema="natal"] .tema-deco .d:nth-child(5n){color:var(--y);opacity:.6}
+
+/* Carnaval: confetis e serpentinas */
+[data-tema="carnaval"] .hero{background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 45%,var(--y-bg) 75%,var(--v-bg) 100%)}
+[data-tema="carnaval"] .logo b{transform:rotate(-4deg);display:inline-block}
+[data-tema="carnaval"] .logo b:nth-child(even){transform:rotate(5deg) translateY(2px)}
+[data-tema="carnaval"] .tema-deco .d{top:0;left:var(--x);width:8px;height:12px;border-radius:2px;background:var(--t);opacity:.9;--rot:540deg;animation:tema-cai var(--dur) linear infinite;animation-delay:var(--del)}
+[data-tema="carnaval"] .tema-deco .d:nth-child(4n+1){background:var(--y)}
+[data-tema="carnaval"] .tema-deco .d:nth-child(4n+2){background:var(--v);width:6px;height:6px;border-radius:50%}
+[data-tema="carnaval"] .tema-deco .d:nth-child(4n+3){background:var(--r)}
+[data-tema="carnaval"] .tema-deco .d:nth-child(6n){width:3px;height:34px;border-radius:3px;background:var(--r);--rot:200deg}
+[data-tema="carnaval"] .nav{border-bottom:3px solid transparent;border-image:linear-gradient(90deg,var(--t),var(--y),var(--v),var(--r)) 1}
+
+/* Páscoa: ovos e flores pequenas nas margens */
+[data-tema="pascoa"] .hero{background:linear-gradient(180deg,var(--bg) 0%,var(--v-bg) 60%,var(--t-bg) 100%)}
+[data-tema="pascoa"] .logo::after{content:"✿";color:var(--r);font-size:.5em;margin:-.8em 0 0 3px}
+[data-tema="pascoa"] .tema-deco .d{width:26px;animation:tema-flutua 5s ease-in-out infinite;animation-delay:var(--del)}
+[data-tema="pascoa"] .tema-deco .d:nth-child(1){left:3%;top:14%;color:#f2c66d}
+[data-tema="pascoa"] .tema-deco .d:nth-child(2){right:4%;top:9%;color:#a99bd4;width:30px}
+[data-tema="pascoa"] .tema-deco .d:nth-child(3){left:46%;top:4%;color:#e88c9d;width:22px}
+[data-tema="pascoa"] .tema-deco .d:nth-child(4){right:3%;top:44%;color:#f7b6c2}
+[data-tema="pascoa"] .tema-deco .d:nth-child(5){left:2%;bottom:24%;color:#7fc7aa;width:22px}
+[data-tema="pascoa"] .tema-deco .d:nth-child(6){right:10%;bottom:30%;color:#f2c66d;width:24px}
+
+/* 25 de Abril: cravos vermelhos junto ao título */
+[data-tema="abril"] .hero{background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 55%,var(--r-bg) 100%)}
+[data-tema="abril"] .nav{border-bottom:3px solid var(--r)}
+[data-tema="abril"] .tema-deco .d{width:30px;color:#d32f2f;transform-origin:50% 100%;animation:tema-flutua 6s ease-in-out infinite;animation-delay:var(--del)}
+[data-tema="abril"] .tema-deco .d:nth-child(1){right:5%;top:8%;--rot:-8deg}
+[data-tema="abril"] .tema-deco .d:nth-child(2){right:11%;top:5%;width:24px;--rot:6deg}
+[data-tema="abril"] .tema-deco .d:nth-child(3){left:2%;top:10%;width:26px;--rot:8deg}
+[data-tema="abril"] .tema-deco .d:nth-child(4){left:45%;top:3%;width:22px;--rot:-5deg}
+
+@media(max-width:600px){
+  [data-tema="pascoa"] .tema-deco .d:nth-child(3),[data-tema="abril"] .tema-deco .d:nth-child(4){display:none}
+  .tema-faixa{font-size:14px;padding-inline:14px 52px}
+}
+@media(prefers-reduced-motion:reduce){.tema-deco .d{animation:none!important}[data-tema="natal"] .tema-deco .d,[data-tema="carnaval"] .tema-deco .d{top:var(--y0)}}
+
+/* temas: decorações pela página toda (assets/tema.js) */
+[data-tema] .band:not(.hero){position:relative;isolation:isolate}
+.tema-canto{position:absolute;z-index:-1;pointer-events:none;top:14px;width:64px;opacity:.55}
+.tema-canto.dir{right:max(2vw,8px)}
+.tema-canto.esq{left:max(2vw,8px)}
+.tema-canto svg{display:block;width:100%;height:auto}
+[data-tema="pascoa"] .tema-canto,[data-tema="abril"] .tema-canto{top:auto;bottom:10px}
+/* Natal: grinalda de luzes por baixo do menu */
+[data-tema="natal"] .nav{border-bottom:0}
+/* luzes de Natal a piscar por baixo do menu (as lâmpadas são criadas em assets/tema.js) */
+.tema-luzes{position:absolute;left:0;right:0;bottom:-9px;height:12px;display:flex;justify-content:space-around;pointer-events:none}
+.tema-luzes::before{content:"";position:absolute;left:0;right:0;top:2px;height:1px;background:#5e4943;opacity:.6}
+.tema-luzes i{position:relative;width:6px;height:8px;margin-top:3px;border-radius:50% 50% 45% 45%;background:var(--c);opacity:.35;
+  box-shadow:0 0 0 0 transparent;animation:pisca var(--d) ease-in-out infinite alternate;animation-delay:var(--a)}
+.tema-luzes i::before{content:"";position:absolute;left:1.5px;top:-2px;width:3px;height:2px;background:#5e4943;border-radius:1px}
+@keyframes pisca{0%,20%{opacity:.35;box-shadow:0 0 0 0 transparent}100%{opacity:1;box-shadow:0 0 6px 2px var(--c)}}
+@media(prefers-reduced-motion:reduce){.tema-luzes i{animation:none;opacity:1;box-shadow:0 0 4px 1px var(--c)}}
+/* 25 de Abril: fita vermelha e verde entre secções */
+[data-tema="abril"] .band:not(.hero){border-top:3px solid transparent;border-image:linear-gradient(90deg,var(--t) 0 38%,var(--r) 38% 100%) 1}
+
+/* figura que passa de vez em quando: por cima dos fundos, pequena e transparente, sem cliques */
+.tema-viagem{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.tema-viagem .v{position:absolute;will-change:transform}
+.tema-viagem svg{display:block;width:100%;height:auto}
+@keyframes tv-cruza{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+@keyframes tv-cruza-inv{from{transform:translateX(130vw)}to{transform:translateX(-30vw)}}
+@keyframes tv-sobe{from{transform:translate(0,110vh)}to{transform:translate(-6vw,-30vh)}}
+@keyframes tv-cai{from{transform:translate(0,-12vh) rotate(0)}to{transform:translate(8vw,112vh) rotate(260deg)}}
+@keyframes tv-ondula{50%{transform:translateY(-14px)}}
+@keyframes tv-salta{0%,100%{transform:translateY(0)}45%{transform:translateY(-22px) rotate(-6deg)}}
+.v-natal{left:0;top:15vh;width:200px;color:var(--ink);opacity:.22;animation:tv-cruza 22s linear forwards}
+.v-natal .vi{animation:tv-ondula 3s ease-in-out infinite}
+.v-pascoa{left:0;bottom:14px;width:54px;color:#a08a74;opacity:.5;animation:tv-cruza-inv 16s linear forwards}
+.v-pascoa .vi{animation:tv-salta .8s ease-in-out infinite}
+.v-pascoa svg{transform:scaleX(-1)}
+.v-carnaval{left:84vw;top:0;width:34px;opacity:.55;animation:tv-sobe 18s linear forwards}
+.v-carnaval .vi{animation:tv-ondula 2.4s ease-in-out infinite}
+.v-abril{left:12vw;top:0;width:26px;opacity:.6;animation:tv-cai 20s linear forwards}
+@media(max-width:600px){
+  .tema-canto{width:44px;opacity:.45}
+  .tema-canto.so-pc{display:none}
+  .v-natal{width:130px}
+  .v-pascoa{width:40px}
+}
+@media(prefers-reduced-motion:reduce){.tema-viagem{display:none}}

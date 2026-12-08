@@ -1,0 +1,247 @@
+# Painel de edição do site ECOA (Decap CMS)
+# Só é preciso alterar a linha "repo" uma vez, quando o projeto for criado no GitHub.
+
+# Para ver o painel no PC sem GitHub: correr "npx decap-server" nesta pasta.
+# Só funciona em localhost; no site publicado é ignorado.
+local_backend: true
+
+backend:
+  name: github
+  repo: titeixeira783/ecoa-site
+  branch: main
+  commit_messages:
+    update: "Atualiza {{collection}} «{{slug}}» (painel)"
+    uploadMedia: "Carrega «{{path}}» (painel)"
+
+locale: pt
+site_url: /
+display_url: /
+logo_url: ""
+
+media_folder: images/uploads
+public_folder: /images/uploads
+
+# Ordem do menu: o que se muda mais vezes primeiro.
+collections:
+  # ---------------------------------------------------------------- AGENDA
+  - name: agenda
+    label: "📅 Agenda"
+    description: "Próximas datas em que o público vos pode ver. Carreguem em «Agenda de datas», depois em «Adicionar data». As datas que já passaram aparecem sozinhas como «Realizado» (só as 3 mais recentes). À direita vêem como fica no site, no computador e no telemóvel."
+    files:
+      - name: agenda
+        label: Agenda de datas
+        file: content/agenda.json
+        fields:
+          - name: eventos
+            label: Datas
+            label_singular: data
+            widget: list
+            collapsed: true
+            add_to_top: true
+            hint: "Cada linha é uma data. Para a abrir e alterar, carreguem na seta (›) à esquerda da linha. Para mudar a ordem, arrastem pela barrinha (═) no meio; o ✕ apaga."
+            summary: "{{fields.data | date('DD/MM/YYYY')}} · {{fields.titulo}} · {{fields.local}}"
+            fields:
+              - { name: data, label: "Dia", widget: datetime, format: "YYYY-MM-DD", date_format: "DD/MM/YYYY", time_format: false, hint: "Carreguem no campo e escolham o dia no calendário." }
+              - { name: hora, label: "Hora", widget: string, required: false, hint: "Escrevam como querem que apareça, ex.: 10h30 ou 15h00 e 17h00." }
+              - { name: titulo, label: "Nome do espetáculo ou evento", widget: string, hint: "Ex.: Natal na Avó Mimi" }
+              - { name: local, label: "Local", widget: string, required: false, hint: "Ex.: Theatro Club, Póvoa de Lanhoso" }
+              - { name: descricao, label: "Descrição curta", widget: text, required: false, hint: "Uma ou duas frases. Ex.: Sessão aberta ao público, entrada livre." }
+              - { name: link, label: "Link para bilhetes ou mais informações", widget: string, required: false, hint: "Começa por https://", pattern: ['^(https?://\S+)?$', 'O link tem de começar por https://'] }
+              - { name: cor, label: "Cor do cartão", widget: select, default: verde, options: [ { label: Verde, value: verde }, { label: Amarelo, value: amarelo }, { label: Lilás, value: lilas }, { label: Vermelho, value: vermelho } ] }
+
+  # ---------------------------------------------------------------- ESPETÁCULOS
+  - name: espetaculos
+    label: "🎭 Espetáculos"
+    description: "Os espetáculos que escolas e entidades podem reservar. Para esconder um sem o apagar, desliguem «Mostrar no site»."
+    files:
+      - name: espetaculos
+        label: Lista de espetáculos
+        file: content/espetaculos.json
+        fields:
+          - name: itens
+            label: Espetáculos
+            label_singular: espetáculo
+            widget: list
+            collapsed: true
+            add_to_top: true
+            hint: "A ordem aqui é a ordem no site. Arrastem para mudar."
+            summary: "{{fields.titulo}} · {{fields.tipo}}"
+            fields:
+              - { name: titulo, label: "Título", widget: string }
+              - { name: visivel, label: "Mostrar no site", widget: boolean, default: true }
+              - { name: tipo, label: "Tipo", widget: string, hint: "Ex.: Espetáculo, Mini-conto, Animação interativa" }
+              - { name: temporada, label: "Temporada", widget: string, required: false, hint: "Ex.: Natal. Aparece como etiqueta no cartão." }
+              - { name: foto, label: "Foto", widget: image, required: false, hint: "De preferência horizontal." }
+              - { name: cor, label: "Cor do cartão", widget: select, default: verde, options: [ { label: Verde, value: verde }, { label: Amarelo, value: amarelo }, { label: Lilás, value: lilas }, { label: Vermelho, value: vermelho } ] }
+              - { name: sinopse, label: "Sinopse", widget: text, hint: "O texto que descreve o espetáculo." }
+              - { name: publico, label: "Público", widget: string, required: false, hint: "Ex.: Maiores de 5 anos" }
+              - { name: duracao, label: "Duração", widget: string, required: false, hint: "Ex.: 40 minutos" }
+              - { name: lotacao, label: "Lotação máxima", widget: string, required: false, hint: "Ex.: 50 crianças" }
+              - { name: espaco, label: "Espaço e requisitos", widget: text, required: false, hint: "Ex.: sala de 4×4 m, uma tomada elétrica" }
+              - { name: ficha_tecnica, label: "Ficha artística", widget: text, required: false, hint: "Interpretação, texto, figurinos…" }
+              - { name: dossier, label: "Dossier em PDF", widget: file, required: false }
+              - name: bilhetes
+                label: "Botão de bilhetes / reserva"
+                widget: object
+                collapsed: false
+                required: false
+                hint: "Só aparece um botão no cartão se escolherem uma opção."
+                fields:
+                  - name: tipo
+                    label: "Para onde leva o botão"
+                    widget: select
+                    default: nenhum
+                    required: false
+                    options:
+                      - { label: "Sem botão", value: nenhum }
+                      - { label: "Comprar bilhetes – link", value: bilhetes }
+                      - { label: "Formulário de inscrição – link", value: formulario }
+                      - { label: "Mensagem no Instagram da ECOA", value: instagram }
+                      - { label: "Pedido de reserva neste site", value: site }
+                  - name: link
+                    label: "Link (para bilhetes ou formulário)"
+                    widget: string
+                    required: false
+                    hint: "Ex.: https://ticketline.sapo.pt/... ou link de um Google Form"
+                    pattern: ['^(https?://\S+)?$', 'O link tem de começar por https://']
+                  - name: texto
+                    label: "Texto do botão"
+                    widget: string
+                    required: false
+                    hint: "Se ficar vazio: Comprar bilhetes / Inscrever-me / Enviar mensagem / Pedir reserva"
+
+  # ---------------------------------------------------------------- GALERIA
+  - name: galeria
+    label: "📷 Galeria"
+    description: "Fotos de espetáculos e momentos já realizados. Na página inicial só aparecem os 3 primeiros da lista, com 4 fotos cada; os restantes ficam na página «Galeria». Ponham o mais recente em cima."
+    files:
+      - name: galeria
+        label: Galeria de fotos
+        file: content/galeria.json
+        fields:
+          - name: itens
+            label: Espetáculos e momentos
+            label_singular: momento
+            widget: list
+            collapsed: true
+            add_to_top: true
+            hint: "O primeiro da lista é o que aparece primeiro no site."
+            summary: "{{fields.quando}} · {{fields.titulo}}"
+            fields:
+              - { name: titulo, label: "Nome do espetáculo ou momento", widget: string, hint: "Ex.: Natal na Avó Mimi" }
+              - { name: quando, label: "Quando", widget: string, hint: "Mês e ano, ex.: Dezembro 2026" }
+              - { name: texto, label: "Texto curto", widget: text, required: false }
+              - { name: cor, label: "Cor", widget: select, default: verde, options: [ { label: Verde, value: verde }, { label: Amarelo, value: amarelo }, { label: Lilás, value: lilas }, { label: Vermelho, value: vermelho } ] }
+              - name: fotos
+                label: Fotos
+                label_singular: foto
+                widget: list
+                collapsed: false
+                hint: "As 4 primeiras são as que aparecem na página inicial."
+                summary: "{{fields.autor}}"
+                fields:
+                  - { name: foto, label: "Foto", widget: image }
+                  - { name: autor, label: "Quem tirou a foto", widget: string, required: false, hint: "Aparece em letra pequena por baixo da foto ampliada." }
+          - { name: titulo, label: "Título da secção", widget: string }
+          - { name: intro, label: "Frase de introdução", widget: text, required: false }
+
+  # ---------------------------------------------------------------- PERCURSO
+  - name: percurso
+    label: "🧭 Percurso"
+    description: "A linha do tempo da associação: momentos e projetos marcantes, do mais antigo para o mais recente."
+    files:
+      - name: percurso
+        label: Linha do tempo
+        file: content/percurso.json
+        fields:
+          - name: itens
+            label: Momentos
+            label_singular: momento
+            widget: list
+            collapsed: true
+            hint: "Do mais antigo (em cima) para o mais recente (em baixo)."
+            summary: "{{fields.quando}} · {{fields.titulo}}"
+            fields:
+              - { name: quando, label: "Quando", widget: string, hint: "Mês e ano, ex.: Abril 2026" }
+              - { name: titulo, label: "Título", widget: string }
+              - { name: texto, label: "Texto", widget: text }
+              - { name: foto, label: "Foto", widget: image, required: false }
+
+  # ---------------------------------------------------------------- PARCEIROS
+  - name: parceiros
+    label: "🤝 Parceiros"
+    description: "Entidades com quem já trabalharam. Aparecem na secção «Com quem já trabalhámos»."
+    files:
+      - name: parceiros
+        label: Parceiros e apoios
+        file: content/parceiros.json
+        fields:
+          - name: itens
+            label: Parceiros
+            label_singular: parceiro
+            widget: list
+            collapsed: true
+            summary: "{{fields.nome}}"
+            fields:
+              - { name: nome, label: "Nome da entidade", widget: string }
+              - { name: logo, label: "Logótipo", widget: image, required: false, hint: "De preferência com fundo transparente ou branco." }
+              - { name: link, label: "Site ou página", widget: string, required: false, hint: "Ex.: https://www.povoadelanhoso.pt" }
+          - { name: titulo, label: "Título da secção", widget: string }
+
+  # ---------------------------------------------------------------- TEXTOS GERAIS
+  - name: geral
+    label: "✏️ Textos e contactos"
+    description: "Textos de apresentação, valores, contactos e o tema da época (Natal, Páscoa…)."
+    files:
+      - name: geral
+        label: Textos gerais e contactos
+        file: content/geral.json
+        fields:
+          - name: contactos
+            label: Contactos
+            widget: object
+            collapsed: false
+            fields:
+              - { name: email, label: "Email", widget: string, required: false }
+              - { name: telefone, label: "Telefone", widget: string, required: false }
+              - { name: instagram, label: "Instagram (sem @)", widget: string, required: false, hint: "Ex.: ecoa_associacao" }
+              - { name: facebook_url, label: "Link da página de Facebook", widget: string, required: false }
+              - { name: facebook_nome, label: "Nome da página de Facebook", widget: string, required: false }
+              - { name: localidade, label: "Localidade", widget: string, required: false }
+          - name: tema
+            label: "Tema da época"
+            widget: select
+            default: nenhum
+            required: false
+            hint: "Decora o site para a época. «Automático» liga o Natal (1 dez – 6 jan), o Carnaval e a Páscoa (10 dias antes) e o 25 de Abril (18 – 30 abr)."
+            options:
+              - { label: "Nenhum", value: nenhum }
+              - { label: "Automático pelas datas", value: auto }
+              - { label: "Natal", value: natal }
+              - { label: "Páscoa", value: pascoa }
+              - { label: "Carnaval", value: carnaval }
+              - { label: "25 de Abril", value: abril }
+          - { name: tema_faixa, label: "Mensagem da faixa do tema", widget: string, required: false, hint: "Ex.: Boas Festas da ECOA! Aparece numa faixa no topo enquanto o tema estiver ativo." }
+          - { name: etiqueta, label: "Topo – frase pequena por cima do título", widget: string }
+          - { name: titulo, label: "Topo – título principal", widget: string }
+          - { name: introducao, label: "Topo – introdução", widget: text }
+          - name: valores
+            label: "Topo – valores (as bolas coloridas)"
+            label_singular: valor
+            widget: list
+            collapsed: true
+            summary: "{{fields.titulo}}"
+            fields:
+              - { name: titulo, label: "Título", widget: string }
+              - { name: texto, label: "Texto", widget: string }
+              - { name: cor, label: "Cor", widget: select, options: [ { label: Verde, value: verde }, { label: Amarelo, value: amarelo }, { label: Lilás, value: lilas }, { label: Vermelho, value: vermelho } ] }
+          - { name: sobre_titulo, label: "Quem somos – título", widget: string }
+          - { name: sobre_texto, label: "Quem somos – texto", widget: text, hint: "Deixem uma linha em branco entre parágrafos." }
+          - { name: sobre_foto, label: "Quem somos – foto do grupo", widget: image, required: false }
+          - { name: espetaculos_titulo, label: "Espetáculos – título da secção", widget: string }
+          - { name: espetaculos_intro, label: "Espetáculos – introdução", widget: text }
+          - { name: agenda_intro, label: "Agenda – introdução", widget: text }
+          - { name: percurso_titulo, label: "Percurso – título da secção", widget: string }
+          - { name: nome, label: "Nome curto da associação", widget: string }
+          - { name: nome_completo, label: "Nome completo da associação", widget: string }
+          - { name: creditos_foto, label: "Créditos de fotografia no rodapé", widget: string, required: false }

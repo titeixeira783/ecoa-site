@@ -1,0 +1,9 @@
+{
+  "name": "ecoa-site",
+  "private": true,
+  "description": "Site da ECOA. Este ficheiro só existe para a função do painel de pedidos (netlify/functions).",
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

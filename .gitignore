@@ -1,0 +1,15 @@
+# Cópias de segurança feitas durante os ajustes (ficam só no PC)
+backup-*/
+content-backup-*/
+
+# Ficheiros temporários de pré-visualização
+paletas.html
+fundos.html
+
+# Ferramentas e sistema
+node_modules/
+.netlify/
+*.log
+Thumbs.db
+desktop.ini
+.DS_Store
