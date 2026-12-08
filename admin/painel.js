@@ -166,11 +166,102 @@
     });
   }
 
+  /* ======================= recorte de imagens ======================= */
+  // Abre uma janela para enquadrar a foto: arrastar para mover, roda/deslizador para aproximar.
+  // fonte: File/Blob ou endereço; formatos: [{ n: 'Horizontal', r: 16 / 9 }, …]
+  // Devolve um Blob JPEG recortado, a fonte original («Usar a foto inteira») ou null (Cancelar).
+  async function recortar(fonte, formatos, titulo) {
+    const url = typeof fonte === 'string' ? fonte : URL.createObjectURL(fonte);
+    const img = new Image();
+    const ok = await new Promise(r => { img.onload = () => r(true); img.onerror = () => r(false); img.src = url; });
+    if (!ok) { toast('Não foi possível abrir a imagem.', true); return fonte; }
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    let fmt = formatos[0], zoom = 1, x = 0, y = 0, Fw = 0, Fh = 0, base = 1;
+    const quadro = h('div', { class: 'rc-quadro' }, img);
+    img.className = 'rc-img'; img.draggable = false; img.alt = '';
+    const zoomEl = h('input', { type: 'range', min: 1, max: 4, step: .01, value: 1, 'aria-label': 'Aproximar', oninput: e => { aproximar(+e.target.value); } });
+    const limitar = () => {
+      const s = base * zoom, w = iw * s, hh = ih * s;
+      x = Math.min(0, Math.max(Fw - w, x)); y = Math.min(0, Math.max(Fh - hh, y));
+      img.style.width = w + 'px'; img.style.height = hh + 'px'; img.style.transform = `translate(${x}px,${y}px)`;
+    };
+    const medir = (centrar) => {
+      const maxW = Math.min(640, window.innerWidth - 64), maxH = Math.min(window.innerHeight * .55, 460);
+      Fw = maxW; Fh = Fw / fmt.r; if (Fh > maxH) { Fh = maxH; Fw = Fh * fmt.r; }
+      quadro.style.width = Fw + 'px'; quadro.style.height = Fh + 'px';
+      const antes = base * zoom, cx = (Fw / 2 - x) / (antes || 1), cy = (Fh / 2 - y) / (antes || 1);
+      base = Math.max(Fw / iw, Fh / ih);
+      if (centrar) { x = (Fw - iw * base * zoom) / 2; y = (Fh - ih * base * zoom) / 2; }
+      else { const s = base * zoom; x = Fw / 2 - cx * s; y = Fh / 2 - cy * s; }
+      limitar();
+    };
+    const aproximar = (z, px = Fw / 2, py = Fh / 2) => {
+      const s0 = base * zoom; zoom = Math.max(1, Math.min(4, z)); const s1 = base * zoom;
+      x = px - (px - x) * s1 / s0; y = py - (py - y) * s1 / s0; zoomEl.value = zoom; limitar();
+    };
+    quadro.addEventListener('pointerdown', e => {
+      e.preventDefault(); quadro.setPointerCapture(e.pointerId); quadro.classList.add('agarrar');
+      const x0 = e.clientX - x, y0 = e.clientY - y;
+      const mv = ev => { x = ev.clientX - x0; y = ev.clientY - y0; limitar(); };
+      quadro.addEventListener('pointermove', mv);
+      quadro.addEventListener('pointerup', () => { quadro.removeEventListener('pointermove', mv); quadro.classList.remove('agarrar'); }, { once: true });
+    });
+    quadro.addEventListener('wheel', e => { e.preventDefault(); const r = quadro.getBoundingClientRect(); aproximar(zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+    const chips = formatos.length > 1 ? h('div', { class: 'rc-formatos', role: 'group', 'aria-label': 'Formato' }, formatos.map(f =>
+      h('button', { type: 'button', class: 'fchip', 'aria-pressed': String(f === fmt), onclick: e => {
+        fmt = f; chips.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); zoom = 1; zoomEl.value = 1; medir(true);
+      } }, f.n))) : null;
+    return await new Promise(res => {
+      const fim = v => { d.close(); if (typeof fonte !== 'string') URL.revokeObjectURL(url); res(v); };
+      const aplicar = () => {
+        const s = base * zoom, sx = -x / s, sy = -y / s, sw = Fw / s, sh = Fh / s;
+        const outW = Math.round(Math.min(1600, sw)), outH = Math.round(outW / fmt.r);
+        const c = document.createElement('canvas'); c.width = outW; c.height = outH;
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, outW, outH);
+        g.imageSmoothingQuality = 'high'; g.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+        c.toBlob(b => fim(b || fonte), 'image/jpeg', .88);
+      };
+      const d = h('dialog', { class: 'rc' },
+        h('h2', null, titulo || 'Ajustar a foto'),
+        h('p', null, 'Arrasta a foto para escolher o que fica à vista. Usa o deslizador (ou a roda do rato) para aproximar.'),
+        chips,
+        h('div', { class: 'rc-palco' }, quadro),
+        h('label', { class: 'rc-zoom' }, h('span', null, '−'), zoomEl, h('span', null, '+')),
+        h('div', { class: 'acoes' },
+          h('button', { type: 'button', class: 'btn', onclick: () => fim(null) }, 'Cancelar'),
+          h('button', { type: 'button', class: 'btn', onclick: () => fim(fonte) }, 'Usar a foto inteira'),
+          h('button', { type: 'button', class: 'btn esc', onclick: aplicar }, 'Recortar')));
+      d.addEventListener('cancel', e => { e.preventDefault(); fim(null); });
+      d.addEventListener('close', () => setTimeout(() => d.remove(), 50));
+      document.body.append(d); d.showModal(); medir(true);
+    });
+  }
+  const FORMATOS = {
+    horizontal: [{ n: 'Horizontal 16:9', r: 16 / 9 }],
+    foto: [{ n: '4:3', r: 4 / 3 }],
+    galeria: [{ n: 'Quadrada', r: 1 }, { n: 'Horizontal 4:3', r: 4 / 3 }, { n: 'Vertical 3:4', r: 3 / 4 }, { n: 'Larga 16:9', r: 16 / 9 }]
+  };
+  // recorta (se for uma foto) e guarda; devolve o caminho ou null
+  async function fotoRecortada(f, pasta, formatos, titulo) {
+    if (!/^image\/(jpeg|png|webp|heic|avif)/.test(f.type)) return guardarFicheiro(f, pasta);
+    const r = await recortar(f, formatos, titulo);
+    if (!r) return null;
+    if (r === f) return guardarFicheiro(f, pasta);
+    return guardarFicheiro(new File([r], f.name.replace(/\.[a-z0-9]+$/i, '') + '.jpg', { type: 'image/jpeg' }), pasta);
+  }
+  // volta a recortar uma foto que já está no painel
+  async function reRecortar(caminho, pasta, formatos) {
+    const r = await recortar(ver(caminho), formatos, 'Ajustar o recorte');
+    if (!r || typeof r === 'string') return null;
+    const nome = (caminho.split('/').pop() || 'foto').replace(/-[a-z0-9]{5}\.[a-z0-9]+$/i, '').replace(/\.[a-z0-9]+$/i, '');
+    return guardarFicheiro(new File([r], nome + '.jpg', { type: 'image/jpeg' }), pasta);
+  }
+
   function campoImagem(obj, chave, rot, op = {}) {
     const wrap = h('div', { class: 'campo' + (op.larga ? ' larga' : '') });
     const desenha = () => {
       const v = obj[chave];
-      wrap.replaceChildren(
+      wrap.replaceChildren(...[
         h('span', { class: 'lab' }, rot),
         h('div', { class: 'imgcampo' },
           v ? h('img', { class: 'prev' + (op.logo ? ' logo' : ''), src: ver(v), alt: '' }) : h('div', { class: 'prev' }, 'Sem imagem'),
@@ -178,11 +269,15 @@
             h('button', { type: 'button', class: 'btn peq', onclick: async () => {
               const [f] = await escolherFicheiro('image/*');
               if (!f) return;
-              const p = await guardarFicheiro(f, op.pasta, { logo: op.logo, max: op.max });
+              const p = op.formato ? await fotoRecortada(f, op.pasta, FORMATOS[op.formato], rot) : await guardarFicheiro(f, op.pasta, { logo: op.logo, max: op.max });
               if (p) { obj[chave] = p; mudou(); desenha(); }
             } }, v ? 'Trocar imagem' : 'Escolher imagem'),
+            v && op.formato ? h('button', { type: 'button', class: 'btn peq', onclick: async () => {
+              const p = await reRecortar(v, op.pasta, FORMATOS[op.formato]);
+              if (p) { obj[chave] = p; mudou(); desenha(); }
+            } }, '✂ Ajustar recorte') : null,
             v ? h('button', { type: 'button', class: 'btn peq perigo', onclick: () => { obj[chave] = ''; mudou(); desenha(); } }, 'Tirar imagem') : null)),
-        op.dica ? h('span', { class: 'dica' }, op.dica) : null);
+        op.dica ? h('span', { class: 'dica' }, op.dica) : null].filter(Boolean));
     };
     desenha();
     return wrap;
@@ -710,7 +805,7 @@
             campo(x, 'tipo', 'Tipo', { ex: 'ex.: Espetáculo, Mini-conto, Animação interativa' }),
             campo(x, 'temporada', 'Temporada', { ex: 'ex.: Natal', dica: 'Aparece como etiqueta no cartão.' }),
             h('div', { class: 'larga' }, interruptor(x, 'visivel', 'Visível no site (desliga para guardar aqui um espetáculo que ainda não está disponível)')),
-            campoImagem(x, 'foto', 'Foto', { larga: true, dica: 'De preferência horizontal.' }),
+            campoImagem(x, 'foto', 'Foto', { larga: true, formato: 'horizontal', dica: 'Ao escolher a foto, podes enquadrá-la para ficar igual às outras.' }),
             h('div', { class: 'larga' }, escolhaCor(x, 'cor', 'Cor do cartão')),
             campo(x, 'sinopse', 'Sinopse', { tipo: 'area', linhas: 5, larga: true })),
           h('div', { class: 'grupo' }, h('h2', null, 'Para quem quer reservar'),
@@ -770,13 +865,15 @@
               h('div', { class: 'fb' },
                 h('button', { type: 'button', class: 'btn', 'aria-label': 'Para a esquerda', disabled: j === 0 || null, onclick: () => mv(-1) }, '←'),
                 h('button', { type: 'button', class: 'btn perigo', 'aria-label': 'Tirar foto', onclick: () => { x.fotos.splice(j, 1); mudou(); desenha(); } }, '✕'),
+                h('button', { type: 'button', class: 'btn', 'aria-label': 'Ajustar recorte', title: 'Ajustar recorte', onclick: async () => { const p = await reRecortar(f.foto, 'galeria', FORMATOS.galeria); if (p) { f.foto = p; mudou(); desenha(); } } }, '✂'),
                 h('button', { type: 'button', class: 'btn', 'aria-label': 'Para a direita', disabled: j === x.fotos.length - 1 || null, onclick: () => mv(1) }, '→')),
               aut);
           }), h('button', { type: 'button', class: 'addfoto', onclick: async () => {
             const fs = await escolherFicheiro('image/*', true);
             if (!fs.length) return;
-            toast(`A preparar ${fs.length} foto(s)…`);
-            for (const fl of fs) { const p = await guardarFicheiro(fl, 'galeria'); if (p) x.fotos.push({ foto: p, autor: '' }); }
+            const um = fs.length === 1 || await confirmar('Enquadrar cada foto?', `Escolheste ${fs.length} fotos. Queres enquadrar uma a uma, ou juntá-las já como estão? Depois podes sempre ajustar cada uma no botão ✂.`, 'Enquadrar uma a uma');
+            if (!um) toast(`A preparar ${fs.length} foto(s)…`);
+            for (const fl of fs) { const p = um ? await fotoRecortada(fl, 'galeria', FORMATOS.galeria, `Foto ${fs.indexOf(fl) + 1} de ${fs.length}`) : await guardarFicheiro(fl, 'galeria'); if (p) x.fotos.push({ foto: p, autor: '' }); }
             mudou(); desenha();
           } }, '+ Adicionar fotos', h('br'), h('span', { style: 'font-weight:400;font-size:13px' }, 'Podes escolher várias de uma vez')));
         };
@@ -837,7 +934,7 @@
           campo(x, 'titulo', 'Título', { obr: true }),
           quandoBox,
           campo(x, 'texto', 'Texto', { tipo: 'area', linhas: 3, larga: true }),
-          campoImagem(x, 'foto', 'Foto', { larga: true })), arr, i);
+          campoImagem(x, 'foto', 'Foto', { larga: true, formato: 'foto' })), arr, i);
       }
       return h('div', { class: 'item' },
         x.foto ? h('img', { class: 'thumb', src: ver(x.foto), alt: '' }) : h('div', { class: 'thumb' }),
@@ -993,7 +1090,7 @@
       h('div', { class: 'grupo' }, h('h2', null, 'Quem somos'),
         campo(G, 'sobre_titulo', 'Título'),
         campo(G, 'sobre_texto', 'Texto', { tipo: 'area', linhas: 7, dica: 'Deixa uma linha em branco entre parágrafos.' }),
-        campoImagem(G, 'sobre_foto', 'Foto do grupo')),
+        campoImagem(G, 'sobre_foto', 'Foto do grupo', { formato: 'foto' })),
       h('div', { class: 'grupo' }, h('h2', null, 'Títulos e textos das secções'),
         h('div', { class: 'grelha' },
           campo(G, 'espetaculos_titulo', 'Espetáculos · título'),

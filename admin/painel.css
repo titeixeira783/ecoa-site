@@ -457,3 +457,13 @@ body.a-arrastar iframe { pointer-events: none; }
 .faixa-cab h2 { margin: 0; }
 .faixa-amostra { min-height: 44px; border-radius: 10px; display: grid; place-items: center; padding: 6px 16px; font-weight: 800; text-align: center; }
 @media (max-width: 1100px) { .pv-pega { display: none; } .pv { width: auto !important; } }
+dialog.rc { max-width: 720px; }
+.rc-palco { display: grid; place-items: center; background: #1d1726; border-radius: 12px; padding: 16px; margin: 10px 0; }
+.rc-quadro { position: relative; overflow: hidden; cursor: grab; touch-action: none; background: #000; box-shadow: 0 0 0 2px #fff; }
+.rc-quadro.agarrar { cursor: grabbing; }
+.rc-quadro::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to right, transparent calc(33.33% - .5px), rgba(255,255,255,.35) 33.33%, transparent calc(33.33% + .5px), transparent calc(66.66% - .5px), rgba(255,255,255,.35) 66.66%, transparent calc(66.66% + .5px)), linear-gradient(to bottom, transparent calc(33.33% - .5px), rgba(255,255,255,.35) 33.33%, transparent calc(33.33% + .5px), transparent calc(66.66% - .5px), rgba(255,255,255,.35) 66.66%, transparent calc(66.66% + .5px)); }
+.rc-img { position: absolute; left: 0; top: 0; max-width: none; user-select: none; -webkit-user-drag: none; }
+.rc-zoom { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--ink2); margin-bottom: 14px; }
+.rc-zoom input { flex: 1; accent-color: var(--lilas); }
+.rc-formatos { display: flex; gap: 6px; flex-wrap: wrap; }
+dialog.rc .acoes { flex-wrap: wrap; }
