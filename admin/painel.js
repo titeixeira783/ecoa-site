@@ -910,7 +910,7 @@
             campo(x, 'titulo', 'Nome do espetáculo ou momento', { obr: true, ex: 'ex.: Natal na Avó Mimi' }),
             (() => { const id = nid(); const mes = h('input', { id, type: 'month', onchange: e => { x.data = e.target.value; const t = textoMes(x.data); if (t) x.quando = t; mudou(); } }); mes.value = chaveP(x);
               return h('div', { class: 'campo' }, h('label', { for: id }, 'Quando (mês e ano)'), h('div', { class: 'caixa' }, mes),
-                h('span', { class: 'dica' }, 'Na página «Galeria» os momentos aparecem por esta data, do mais recente para o mais antigo.')); })(),
+                h('span', { class: 'dica' }, 'Aparece no site por cima do nome do momento.')); })(),
             campo(x, 'texto', 'Texto curto', { tipo: 'area', linhas: 2, larga: true }),
             h('div', { class: 'larga' }, escolhaCor(x))),
           h('div', { class: 'grupo' }, tituloFotos, h('p', null, 'As 4 primeiras aparecem na página inicial. Arrasta as fotos para mudar a ordem (ou usa as setas).'), fotos)
@@ -925,7 +925,7 @@
         botoesItem('itens', i, { arr, nome: x.titulo, ordem: true }));
     };
     return [
-      cabecalho('Galeria de fotos', `Fotos de espetáculos e momentos já realizados. Na página inicial aparecem os ${lim} primeiros desta lista, pela ordem que escolheres (usa as setas). Na página «Galeria» aparecem todos, por data.`,
+      cabecalho('Galeria de fotos', `Fotos de espetáculos e momentos já realizados. Na página inicial aparecem os ${lim} primeiros desta lista, e na página «Galeria» aparecem todos. A ordem é a desta lista nas duas (usa as setas).`,
         h('button', { type: 'button', class: 'btn esc', onclick: () => {
           const d = new Date(), data = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
           arr.unshift({ titulo: '', data, quando: textoMes(data), texto: '', cor: 'auto', fotos: [] });
