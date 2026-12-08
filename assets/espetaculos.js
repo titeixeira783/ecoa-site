@@ -5,7 +5,15 @@
     lilas: { c: 'var(--v)', bg: 'var(--v-bg)' }, vermelho: { c: 'var(--r)', bg: 'var(--r-bg)' }
   };
   const ORDEM = ['verde', 'amarelo', 'lilas', 'vermelho'];
-  const cor = (k, i) => COR[k] || COR[ORDEM[(i || 0) % 4]];
+  const HEX = /^#[0-9a-f]{6}$/i;
+  const cor = (k, i) => HEX.test(k || '') ? { c: k, bg: `color-mix(in srgb, ${k} 14%, #fff)` } : COR[k] || COR[ORDEM[(i || 0) % 4]];
+  /* cor «aleatória» (auto): escolhe uma das 4 sem repetir a do vizinho de cima nem a do de baixo */
+  const cores = l => { let prev = null; return l.map((x, i) => {
+    const k = x && x.cor, fixa = v => HEX.test(v || '') || COR[v];
+    let r = k;
+    if (!fixa(k)) { const nx = l[i + 1] && fixa(l[i + 1].cor) ? l[i + 1].cor : null; for (let n = 0; n < 4; n++) { r = ORDEM[(i + n) % 4]; if (r !== prev && r !== nx) break; } }
+    prev = r; return cor(r);
+  }); };
   const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const ecoaPreview = /[?&]preview=1(&|$)/.test(location.search);
   const url = v => { const s = String(v ?? '').trim(); return /^(https?:\/\/|\/|images\/)/i.test(s) || (ecoaPreview && /^blob:/i.test(s)) ? esc(s) : ''; };
@@ -40,8 +48,9 @@
       }
     };
     const shows = (E.itens || []).filter(x => x.visivel !== false);
+    const cs = cores(shows);
     $('showlist').innerHTML = shows.length ? shows.map((x, i) => {
-      const k = cor(x.cor, i);
+      const k = cs[i];
       const ficha = [['Público', x.publico], ['Duração', x.duracao], ['Lotação', x.lotacao], ['Espaço e requisitos', x.espaco], ['Ficha artística', x.ficha_tecnica]].filter(r => r[1]);
       const temFicha = ficha.some(r => ['Lotação', 'Espaço e requisitos', 'Ficha artística'].includes(r[0]));
       return `<article class="show" style="--c:${k.c};--cb:${k.bg}">

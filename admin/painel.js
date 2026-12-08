@@ -12,7 +12,7 @@
     { v: 'verde', n: 'Verde', c: '#3fa595' }, { v: 'amarelo', n: 'Amarelo', c: '#e0a514' },
     { v: 'lilas', n: 'Lilás', c: '#8b63c9' }, { v: 'vermelho', n: 'Vermelho', c: '#d8463b' }
   ];
-  const corHex = v => (CORES.find(c => c.v === v) || CORES[0]).c;
+  const corHex = v => /^#[0-9a-f]{6}$/i.test(v || '') ? v : v === 'auto' ? '#9d93ad' : (CORES.find(c => c.v === v) || CORES[0]).c;
   const MESES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
   const GITAPI = '/.netlify/git/github';
   const LOCALAPI = 'http://localhost:8081/api/v1';
@@ -95,10 +95,18 @@
   function escolhaCor(obj, chave = 'cor', rot = 'Cor') {
     const wrap = h('div', { class: 'cores', role: 'group', 'aria-label': rot });
     const desenha = () => {
+      const atual = obj[chave] || 'verde', propria = /^#[0-9a-f]{6}$/i.test(atual);
+      const picker = h('input', { type: 'color', 'aria-label': 'Escolher outra cor',
+        onchange: e => { obj[chave] = e.target.value.toLowerCase(); mudou(); desenha(); } });
+      picker.value = propria ? atual : '#e86a92';
       wrap.replaceChildren(...CORES.map(c => h('button', {
-        type: 'button', title: c.n, 'aria-label': c.n, 'aria-pressed': String((obj[chave] || 'verde') === c.v),
+        type: 'button', title: c.n, 'aria-label': c.n, 'aria-pressed': String(atual === c.v),
         style: `background:${c.c}`, onclick: () => { obj[chave] = c.v; mudou(); desenha(); }
-      })));
+      })),
+      h('button', { type: 'button', class: 'cor-auto', title: 'Aleatória: o site escolhe uma das 4 cores sem repetir a das datas vizinhas', 'aria-label': 'Aleatória', 'aria-pressed': String(atual === 'auto'),
+        onclick: () => { obj[chave] = 'auto'; mudou(); desenha(); } }, '?'),
+      h('label', { class: 'cor-propria', title: 'Escolher outra cor', 'aria-pressed': String(propria), style: propria ? `background:${atual}` : '' }, picker),
+      h('span', { class: 'cor-nome' }, atual === 'auto' ? 'Aleatória' : propria ? 'Cor própria' : (CORES.find(c => c.v === atual) || CORES[0]).n));
     };
     desenha();
     return h('div', { class: 'campo' }, h('span', { class: 'lab' }, rot), wrap);
@@ -222,12 +230,18 @@
   /* ======================= alterações ======================= */
   const alterados = () => FICHEIROS.filter(f => texto(E.dados[f]) !== E.orig[f]);
   let tGuardar = null, tPv = null;
+  // guarda tudo o que está por publicar (e o formulário aberto) neste navegador
+  function guardarRascunho() {
+    try {
+      if (!alterados().length) { localStorage.removeItem(RASCUNHO); return; }
+      localStorage.setItem(RASCUNHO, JSON.stringify({ orig: E.orig, dados: E.dados,
+        ui: { secao: E.secao, aberto: E.aberto, novoItem: E.novoItem, copia: copiaForm } }));
+    } catch (e) {}
+  }
   function mudou() {
     if (!E.tocados.has(E.secao)) { E.tocados.add(E.secao); localStorage.setItem('ecoa-painel-tocados', JSON.stringify([...E.tocados])); }
     clearTimeout(tGuardar);
-    tGuardar = setTimeout(() => {
-      try { localStorage.setItem(RASCUNHO, JSON.stringify({ orig: E.orig, dados: E.dados })); } catch (e) {}
-    }, 300);
+    tGuardar = setTimeout(guardarRascunho, 300);
     atualizarBarra();
     clearTimeout(tPv); tPv = setTimeout(() => pv.atualizar(false), 600);
   }
@@ -498,15 +512,21 @@
       } }, '✕'));
   }
 
+  // cópia do item tal como estava quando se abriu o formulário (para «Cancelar»)
+  let copiaForm = null;
   function formulario(titulo, corpo, arr, i) {
-    const fechar = () => { E.aberto = null; E.novoItem = false; mostrarSecao(); };
+    const chave = E.secao + ':' + (E.aberto && E.aberto.lista) + ':' + i;
+    if (!copiaForm || copiaForm.chave !== chave) copiaForm = { chave, item: clone(arr[i]) };
+    const fechar = () => { E.aberto = null; E.novoItem = false; copiaForm = null; guardarRascunho(); mostrarSecao(); };
+    const cancelar = () => {
+      if (E.novoItem) arr.splice(i, 1); else arr[i] = clone(copiaForm.item);
+      fechar(); mudou();
+    };
     return h('div', { class: 'form', id: 'form-aberto' },
       h('div', { class: 'form-cab' }, h('h2', null, titulo), h('span', null, 'Os campos com * são obrigatórios')),
       corpo,
       h('div', { class: 'form-pe' },
-        h('button', { type: 'button', class: 'btn perigo peq', onclick: async () => {
-          if (await confirmar('Apagar?', 'Este item deixa de aparecer no site depois de publicares.', 'Apagar', true)) { arr.splice(i, 1); fechar(); mudou(); }
-        } }, 'Apagar'),
+        h('button', { type: 'button', class: 'btn', title: E.novoItem ? 'Não adiciona nada' : 'Desfaz o que mudaste neste formulário', onclick: cancelar }, 'Cancelar'),
         h('button', { type: 'button', class: 'btn esc', onclick: fechar }, 'Feito')));
   }
   const aberto = (lista, i) => E.aberto && E.aberto.lista === lista && E.aberto.i === i;
@@ -524,7 +544,7 @@
     const arr = A.eventos;
     const hoje = isoD(new Date());
     const novo = data => {
-      arr.push({ data: data || '', hora: '', titulo: '', local: '', descricao: '', link: '', cor: 'verde', publico: true, nota: '' });
+      arr.push({ data: data || '', hora: '', titulo: '', local: '', descricao: '', link: '', cor: 'auto', publico: true, nota: '' });
       E.aberto = { lista: 'eventos', i: arr.length - 1 }; E.novoItem = true; mudou(); mostrarSecao(true);
     };
     const abrir = i => { E.aberto = { lista: 'eventos', i }; E.novoItem = false; mostrarSecao(true); };
@@ -572,7 +592,7 @@
       return [...topo,
         h('div', { class: 'rotulo' }, 'Próximas'),
         fut.length ? h('div', { class: 'lista' }, fut.map(i => cartao(arr[i], i))) : h('div', { class: 'vazio' }, 'Não há datas marcadas. Carrega em «+ Adicionar data».'),
-        pas.length ? h('details', { class: 'passados' }, h('summary', null, `Já realizadas (${pas.length}) · no site aparecem as 3 públicas mais recentes como «Realizado»`),
+        pas.length ? h('details', { class: 'passados', open: localStorage.getItem('ecoa-ag-passados') !== '0', ontoggle: e => localStorage.setItem('ecoa-ag-passados', e.target.open ? '1' : '0') }, h('summary', null, `Já realizadas (${pas.length}) · no site aparecem as 3 públicas mais recentes como «Realizado»`),
           h('div', { class: 'lista' }, pas.map(i => cartao(arr[i], i)))) : null];
     }
 
@@ -677,7 +697,7 @@
     return [
       cabecalho('Espetáculos', 'Os espetáculos que escolas e entidades podem reservar. A ordem aqui é a ordem no site. Os que estiverem «Escondido» ficam guardados aqui mas não aparecem no site.',
         h('button', { type: 'button', class: 'btn esc', onclick: () => {
-          arr.unshift({ titulo: '', tipo: 'Espetáculo', temporada: '', cor: 'verde', visivel: true, foto: '', sinopse: '', publico: '', duracao: '', lotacao: '', espaco: '', ficha_tecnica: '', dossier: '', bilhetes: { tipo: 'site', link: '', texto: '' } });
+          arr.unshift({ titulo: '', tipo: 'Espetáculo', temporada: '', cor: 'auto', visivel: true, foto: '', sinopse: '', publico: '', duracao: '', lotacao: '', espaco: '', ficha_tecnica: '', dossier: '', bilhetes: { tipo: 'site', link: '', texto: '' } });
           E.aberto = { lista: 'itens', i: 0 }; E.novoItem = true; mudou(); mostrarSecao(true);
         } }, '+ Adicionar espetáculo')),
       h('div', { class: 'limite' },
@@ -741,7 +761,7 @@
     return [
       cabecalho('Galeria de fotos', 'Fotos de espetáculos e momentos já realizados. Os 3 primeiros da lista aparecem na página inicial; todos aparecem na página «Galeria».',
         h('button', { type: 'button', class: 'btn esc', onclick: () => {
-          arr.unshift({ titulo: '', quando: '', texto: '', cor: 'verde', fotos: [] });
+          arr.unshift({ titulo: '', quando: '', texto: '', cor: 'auto', fotos: [] });
           E.aberto = { lista: 'itens', i: 0 }; E.novoItem = true; mudou(); mostrarSecao(true);
         } }, '+ Adicionar momento')),
       arr.length ? h('div', { class: 'lista' }, arr.map(cartao)) : h('div', { class: 'vazio' }, 'Ainda não há fotos.'),
@@ -1110,6 +1130,12 @@
 
     const s = location.hash.slice(1);
     if (VISTAS[s]) E.secao = s;
+    // volta a abrir o formulário que estava a ser preenchido
+    const ui = rec && rec.ui;
+    if (avisoEl && ui && VISTAS[ui.secao] && (!VISTAS[s] || s === ui.secao)) {
+      E.secao = ui.secao;
+      if (ui.aberto) { E.aberto = ui.aberto; E.novoItem = !!ui.novoItem; copiaForm = ui.copia || null; }
+    }
     montar();
     mostrarSecao();
     atualizarBarra();

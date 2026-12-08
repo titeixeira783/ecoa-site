@@ -3,6 +3,14 @@
   /* cores das variáveis do style.css: mudam com o tema da época */
   const COR = { verde: 'var(--t)', amarelo: 'var(--y-d)', lilas: 'var(--v)', vermelho: 'var(--r)' };
   const ORDEM = ['verde', 'amarelo', 'lilas', 'vermelho'];
+  const HEX = /^#[0-9a-f]{6}$/i;
+  /* cor «aleatória» (auto): escolhe uma das 4 sem repetir a do vizinho de cima nem a do de baixo */
+  const cores = l => { let prev = null; return l.map((x, i) => {
+    const k = x && x.cor, fixa = v => HEX.test(v || '') || COR[v];
+    let r = k;
+    if (!fixa(k)) { const nx = l[i + 1] && fixa(l[i + 1].cor) ? l[i + 1].cor : null; for (let n = 0; n < 4; n++) { r = ORDEM[(i + n) % 4]; if (r !== prev && r !== nx) break; } }
+    prev = r; return HEX.test(r) ? r : COR[r];
+  }); };
   const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const url = v => { const s = String(v ?? '').trim(); return /^(https?:\/\/|\/|images\/)/i.test(s) || (ecoaPreview && /^blob:/i.test(s)) ? esc(s) : ''; };
   const slug = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -23,8 +31,9 @@
     if (GA.titulo) $('gal-titulo').textContent = GA.titulo;
     $('gal-intro').textContent = GA.intro || '';
     const GI = (GA.itens || []).filter(x => (x.fotos || []).some(f => url(F(f).foto)));
+    const cGal = cores(GI);
     $('gallist').innerHTML = GI.length ? GI.map((x, i) =>
-      `<article class="galitem" id="${slug(x.titulo)}" style="--c:${COR[x.cor] || COR[ORDEM[i % 4]]}"><header><span class="m">${esc(x.quando)}</span><h3>${esc(x.titulo)}</h3>${x.texto ? `<p>${esc(x.texto)}</p>` : ''}</header><div class="gphotos">${x.fotos.map(F).filter(f => url(f.foto)).map(f => `<a href="${url(f.foto)}"${f.autor ? ` data-autor="${esc(f.autor)}"` : ''}><img src="${url(f.foto)}" alt="${esc(x.titulo)}" loading="lazy"></a>`).join('')}</div></article>`).join('')
+      `<article class="galitem" id="${slug(x.titulo)}" style="--c:${cGal[i]}"><header><span class="m">${esc(x.quando)}</span><h3>${esc(x.titulo)}</h3>${x.texto ? `<p>${esc(x.texto)}</p>` : ''}</header><div class="gphotos">${x.fotos.map(F).filter(f => url(f.foto)).map(f => `<a href="${url(f.foto)}"${f.autor ? ` data-autor="${esc(f.autor)}"` : ''}><img src="${url(f.foto)}" alt="${esc(x.titulo)}" loading="lazy"></a>`).join('')}</div></article>`).join('')
       : '<p class="empty">Em breve.</p>';
     if (location.hash) { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); }
     const lb = $('lightbox'), lbi = lb.querySelector('img');

@@ -9,7 +9,15 @@
     vermelho:{ c: 'var(--r)', bg: 'var(--r-bg)' }
   };
   const ORDEM = ['verde', 'amarelo', 'lilas', 'vermelho'];
-  const cor = (k, i) => COR[k] || COR[ORDEM[(i || 0) % 4]];
+  const HEX = /^#[0-9a-f]{6}$/i;
+  const cor = (k, i) => HEX.test(k || '') ? { c: k, bg: `color-mix(in srgb, ${k} 14%, #fff)` } : COR[k] || COR[ORDEM[(i || 0) % 4]];
+  /* cor «aleatória» (auto): escolhe uma das 4 sem repetir a do vizinho de cima nem a do de baixo */
+  const cores = l => { let prev = null; return l.map((x, i) => {
+    const k = x && x.cor, fixa = v => HEX.test(v || '') || COR[v];
+    let r = k;
+    if (!fixa(k)) { const nx = l[i + 1] && fixa(l[i + 1].cor) ? l[i + 1].cor : null; for (let n = 0; n < 4; n++) { r = ORDEM[(i + n) % 4]; if (r !== prev && r !== nx) break; } }
+    prev = r; return cor(r);
+  }); };
   const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const url = v => {
     const s = String(v ?? '').trim();
@@ -65,8 +73,9 @@
     if (window.ecoaTema) window.ecoaTema(qs.get('tema') || G.tema, qs.get('faixa') ?? G.tema_faixa);
 
     /* valores */
+    const cVal = cores(G.valores || []);
     $('valores').innerHTML = (G.valores || []).map((v, i) =>
-      `<div class="val" style="--c:${cor(v.cor, i).c}"><h3>${esc(v.titulo)}</h3><p>${esc(v.texto)}</p></div>`).join('');
+      `<div class="val" style="--c:${cVal[i].c}"><h3>${esc(v.titulo)}</h3><p>${esc(v.texto)}</p></div>`).join('');
 
     /* sobre */
     $('sobre-texto').innerHTML = paras(G.sobre_texto);
@@ -91,8 +100,9 @@
     };
     const limite = Math.max(1, parseInt(E.limite_inicio, 10) || 6);
     const showMais = $('show-mais'); if (showMais) showMais.hidden = shows.length <= limite;
+    const cShow = cores(shows);
     $('showlist').innerHTML = shows.slice(0, limite).map((x, i) => {
-      const k = cor(x.cor, i);
+      const k = cShow[i];
       const ficha = [
         ['Público', x.publico], ['Duração', x.duracao], ['Lotação', x.lotacao],
         ['Espaço e requisitos', x.espaco], ['Ficha artística', x.ficha_tecnica]
@@ -118,13 +128,16 @@
     $('showlist').addEventListener('click', e => { const b = e.target.closest('[data-esp]'); if (b) sel.value = b.dataset.esp; });
     /* vindo da página dos espetáculos: já escolhe o espetáculo no formulário */
     const espQ = new URLSearchParams(location.search).get('esp');
+    const rascEsp = (lerRascunho() || {}).espetaculo;
+    if (!espQ && rascEsp && shows.some(x => x.titulo === rascEsp)) sel.value = rascEsp;
     if (espQ && shows.some(x => x.titulo === espQ)) { sel.value = espQ; const rv = $('reservas'); if (rv) setTimeout(() => rv.scrollIntoView(), 50); }
 
     /* agenda: próximos primeiro; mostra só os 3 últimos já realizados */
     const evs = (A.eventos || []).filter(e => e.publico !== false).map(e => ({ ...e, _d: parseData(e.data) })).filter(e => e._d);
     const futuros = evs.filter(e => e._d >= hoje).sort((a, b) => a._d - b._d);
     const passados = evs.filter(e => e._d < hoje).sort((a, b) => b._d - a._d).slice(0, 3);
-    const evHtml = (e, past, i) => `<div class="ev${past ? ' past' : ''}" style="--c:${cor(e.cor, i).c}">
+    const cFut = cores(futuros), cPas = cores(passados);
+    const evHtml = (e, past, i) => `<div class="ev${past ? ' past' : ''}" style="--c:${(past ? cPas : cFut)[i].c}">
       <div class="date">${e._d.getDate()}<small>${MESES[e._d.getMonth()]}${e._d.getFullYear() !== hoje.getFullYear() ? ' ' + e._d.getFullYear() : ''}</small></div>
       <div><h3>${esc(e.titulo)}${past ? '<span class="badge">Realizado</span>' : ''}</h3>
       ${e.hora ? `<p class="when">${esc(e.hora)}</p>` : ''}${e.local ? `<p>${esc(e.local)}</p>` : ''}${e.descricao ? `<p>${esc(e.descricao)}</p>` : ''}
@@ -144,8 +157,9 @@
       return a[1] + '-' + String(m < 0 ? 1 : m + 1).padStart(2, '0');
     };
     const perc = (P.itens || []).map((x, i) => ({ x, i })).sort((a, b) => chaveP(b.x).localeCompare(chaveP(a.x)) || b.i - a.i).map(o => o.x);
+    const cPerc = cores(perc);
     $('tl').innerHTML = perc.slice(0, 4).map((x, i) =>
-      `<div class="step" style="--c:${cor(x.cor, i).c}"><span class="m">${esc(x.quando)}</span><h3>${esc(x.titulo)}</h3><p>${esc(x.texto)}</p>${url(x.foto) ? `<img src="${url(x.foto)}" alt="${esc(x.titulo)}" loading="lazy">` : ''}</div>`).join('');
+      `<div class="step" style="--c:${cPerc[i].c}"><span class="m">${esc(x.quando)}</span><h3>${esc(x.titulo)}</h3><p>${esc(x.texto)}</p>${url(x.foto) ? `<img src="${url(x.foto)}" alt="${esc(x.titulo)}" loading="lazy">` : ''}</div>`).join('');
     const tlMais = $('tl-mais'); if (tlMais) tlMais.hidden = perc.length <= 4;
 
     /* parceiros */
@@ -257,9 +271,10 @@
     else {
       if (GA.titulo) $('gal-titulo').textContent = GA.titulo;
       $('gal-intro').textContent = GA.intro || '';
+      const cGal = cores(GI);
       $('gallist').innerHTML = GI.slice(0, 3).map((x, i) => {
         const fotos = x.fotos.map(F).filter(f => url(f.foto));
-        return `<article class="galitem" style="--c:${cor(x.cor, i).c}"><header><span class="m">${esc(x.quando)}</span><h3>${esc(x.titulo)}</h3>${x.texto ? `<p>${esc(x.texto)}</p>` : ''}</header><div class="gwrap"><div class="gphotos">${fotos.slice(0, 4).map(f => `<a href="${url(f.foto)}"${f.autor ? ` data-autor="${esc(f.autor)}"` : ''}><img src="${url(f.foto)}" alt="${esc(x.titulo)}" loading="lazy"></a>`).join('')}</div><a class="gmore" href="galeria.html#${slug(x.titulo)}">Ver mais fotos${fotos.length > 4 ? ` (${fotos.length})` : ''} &rarr;</a></div></article>`;
+        return `<article class="galitem" style="--c:${cGal[i].c}"><header><span class="m">${esc(x.quando)}</span><h3>${esc(x.titulo)}</h3>${x.texto ? `<p>${esc(x.texto)}</p>` : ''}</header><div class="gwrap"><div class="gphotos">${fotos.slice(0, 4).map(f => `<a href="${url(f.foto)}"${f.autor ? ` data-autor="${esc(f.autor)}"` : ''}><img src="${url(f.foto)}" alt="${esc(x.titulo)}" loading="lazy"></a>`).join('')}</div><a class="gmore" href="galeria.html#${slug(x.titulo)}">Ver mais fotos${fotos.length > 4 ? ` (${fotos.length})` : ''} &rarr;</a></div></article>`;
       }).join('') + `<p class="gall"><a class="btn" href="galeria.html">Ver galeria completa</a></p>`;
       const lb = $('lightbox'), lbi = lb.querySelector('img');
       let cap = lb.querySelector('.lb-cap'); if (!cap) { cap = document.createElement('p'); cap.className = 'lb-cap'; lb.appendChild(cap); }
@@ -313,6 +328,27 @@
     return fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(dados) })
       .then(r => r.json().then(j => ({ ok: r.ok && j.success !== false })));
   };
+  /* rascunho do formulário: se a pessoa sair a meio, ao voltar está tudo preenchido (guardado só neste navegador, 7 dias) */
+  const RASC = 'ecoa-reserva-rascunho', RASC_DIAS = 7;
+  function lerRascunho() {
+    try {
+      const r = JSON.parse(localStorage.getItem(RASC) || 'null');
+      if (!r || Date.now() - r.t > RASC_DIAS * 864e5) { localStorage.removeItem(RASC); return null; }
+      return r.d;
+    } catch (e) { return null; }
+  }
+  if (!ecoaPreview) {
+    const r = lerRascunho();
+    if (r) Object.keys(r).forEach(k => { const el = form.elements[k]; if (el && el.tagName !== 'SELECT' && k !== 'bot-field' && k !== 'form-name' && !el.value) el.value = r[k]; });
+    let tR;
+    form.addEventListener('input', () => {
+      clearTimeout(tR);
+      tR = setTimeout(() => {
+        const d = {}; new FormData(form).forEach((v, k) => { if (k !== 'form-name' && k !== 'bot-field' && String(v).trim()) d[k] = v; });
+        try { if (Object.keys(d).length) localStorage.setItem(RASC, JSON.stringify({ t: Date.now(), d })); else localStorage.removeItem(RASC); } catch (e) {}
+      }, 400);
+    });
+  }
   form.addEventListener('submit', e => {
     e.preventDefault();
     if (local && !WEB3FORMS_KEY) { msg.className = 'fmsg err'; msg.textContent = 'Falta configurar a chave de teste'; return; }
@@ -321,6 +357,7 @@
       .then(r => {
         if (!r.ok) throw new Error(r.status);
         form.reset();
+        try { localStorage.removeItem(RASC); } catch (e) {}
         msg.className = 'fmsg ok'; msg.textContent = 'Obrigado! Recebemos o teu pedido e respondemos em breve.';
       })
       .catch(() => {
