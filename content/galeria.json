@@ -3,47 +3,6 @@
   "intro": "Alguns dos momentos que já vivemos com o público.",
   "itens": [
     {
-      "titulo": "Dia do Teatro",
-      "quando": "Março 2026",
-      "texto": "Feliz Dia Mundial do Teatro 🎭✨",
-      "cor": "auto",
-      "fotos": [
-        {
-          "foto": "/images/uploads/galeria/659004870-17880366585510010-918775742480-w8zbj.jpg",
-          "autor": ""
-        },
-        {
-          "foto": "/images/uploads/galeria/656730584-17880366618510010-657997989965-w8z9r.jpg",
-          "autor": ""
-        },
-        {
-          "foto": "/images/uploads/galeria/656632458-17880366651510010-650574071785-w8z9e.jpg",
-          "autor": ""
-        },
-        {
-          "foto": "/images/uploads/galeria/656792882-17880366624510010-357544385460-w8z9z.jpg",
-          "autor": ""
-        },
-        {
-          "foto": "/images/uploads/galeria/656809806-17880366633510010-375233053200-w8zaa.jpg",
-          "autor": ""
-        },
-        {
-          "foto": "/images/uploads/galeria/657733536-17880366594510010-778813213161-w8zan.jpg",
-          "autor": ""
-        },
-        {
-          "foto": "/images/uploads/galeria/658627196-17880366648510010-660909971422-w8zay.jpg",
-          "autor": ""
-        },
-        {
-          "foto": "/images/uploads/galeria/658822875-17880366621510010-359889131593-w8zb7.jpg",
-          "autor": ""
-        }
-      ],
-      "data": "2026-03"
-    },
-    {
       "titulo": "Natal na Avó Mimi",
       "quando": "Dezembro 2026",
       "texto": "Tenda de Natal, Póvoa de Lanhoso.",
@@ -104,6 +63,47 @@
         }
       ],
       "data": "2026-09"
+    },
+    {
+      "titulo": "Dia do Teatro",
+      "quando": "Março 2026",
+      "texto": "Feliz Dia Mundial do Teatro 🎭✨",
+      "cor": "auto",
+      "fotos": [
+        {
+          "foto": "/images/uploads/galeria/659004870-17880366585510010-918775742480-w8zbj.jpg",
+          "autor": ""
+        },
+        {
+          "foto": "/images/uploads/galeria/656730584-17880366618510010-657997989965-w8z9r.jpg",
+          "autor": ""
+        },
+        {
+          "foto": "/images/uploads/galeria/656632458-17880366651510010-650574071785-w8z9e.jpg",
+          "autor": ""
+        },
+        {
+          "foto": "/images/uploads/galeria/656792882-17880366624510010-357544385460-w8z9z.jpg",
+          "autor": ""
+        },
+        {
+          "foto": "/images/uploads/galeria/656809806-17880366633510010-375233053200-w8zaa.jpg",
+          "autor": ""
+        },
+        {
+          "foto": "/images/uploads/galeria/657733536-17880366594510010-778813213161-w8zan.jpg",
+          "autor": ""
+        },
+        {
+          "foto": "/images/uploads/galeria/658627196-17880366648510010-660909971422-w8zay.jpg",
+          "autor": ""
+        },
+        {
+          "foto": "/images/uploads/galeria/658822875-17880366621510010-359889131593-w8zb7.jpg",
+          "autor": ""
+        }
+      ],
+      "data": "2026-03"
     },
     {
       "titulo": "Natal 2025",
