@@ -79,8 +79,7 @@
   ESTADOS.forEach(e => $('filtro').insertAdjacentHTML('beforeend', `<option>${e}</option>`));
   const pedirLogin = () => {
     $('tools').hidden = true;
-    out.innerHTML = '<div class="msg"><p style="margin:0 0 12px">Entra com o teu email e palavra-passe para veres os pedidos.</p><button class="btn fill" id="entrar" type="button">Entrar</button></div>';
-    $('entrar').addEventListener('click', () => ident.open('login'));
+    out.innerHTML = '<div class="msg"><p style="margin:0 0 12px">Entra primeiro no painel (utilizador e palavra-passe) e depois volta a esta página.</p><a class="btn fill" href="/admin/">Entrar no painel</a></div>';
   };
   const carregar = async () => {
     const u = ident && ident.currentUser();

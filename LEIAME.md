@@ -36,7 +36,9 @@ O painel usa o **Netlify Identity**: cada pessoa entra com o seu email e uma pal
 3. Em **Identity → Services → Git Gateway**, carregar em **Enable Git Gateway**.
 4. Em **Identity → Invite users**, escrever o email de cada pessoa da equipa.
 
-Cada pessoa recebe um email de convite, carrega no link, escolhe a sua palavra-passe e fica logo dentro do painel. Daí em diante entra em `https://o-vosso-site/admin` com email e palavra-passe. Se se esquecer da palavra-passe, há a opção **Forgot password?** no ecrã de entrada.
+5. Em **Site configuration → Environment variables**, criar `ADMIN_EMAIL` com o email da conta partilhada da associação (a que foi convidada). Voltar a publicar (**Deploys → Trigger deploy**).
+
+Cada pessoa recebe um email de convite, carrega no link, escolhe a sua palavra-passe e fica logo dentro do painel. Daí em diante entra em `https://o-vosso-site/admin` com o utilizador `admin` (a conta de `ADMIN_EMAIL`) ou com o seu email, e a palavra-passe. Escolham uma palavra-passe forte: o endereço do painel é público. Se se esquecer da palavra-passe, há a opção **Forgot password?** no ecrã de entrada.
 
 **Dar acesso a outra pessoa:** convidá-la em **Identity → Invite users**. **Tirar o acesso:** em **Identity**, abrir a pessoa e **Delete user**.
 

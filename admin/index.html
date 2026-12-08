@@ -5,15 +5,95 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>ECOA · Painel de edição</title>
-  <!-- Login com email e palavra-passe (Netlify Identity) -->
+  <!-- Sessão do painel (Netlify Identity) -->
   <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+  <style>
+    .ecoa-login{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:#fbf8f3;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#251d33}
+    .ecoa-login[hidden]{display:none}
+    .ecoa-login form{width:100%;max-width:380px;background:#fff;border-radius:20px;padding:32px 28px;box-shadow:0 10px 40px rgba(37,29,51,.12)}
+    .ecoa-login .logo{display:flex;gap:4px;justify-content:center;margin:0 0 6px;font:800 30px Georgia,serif;letter-spacing:.04em}
+    .ecoa-login .logo b:nth-child(1){color:#1f8a5b}.ecoa-login .logo b:nth-child(2){color:#e0a514}.ecoa-login .logo b:nth-child(3){color:#8b63c9}.ecoa-login .logo b:nth-child(4){color:#d8463b}
+    .ecoa-login h1{margin:0 0 22px;text-align:center;font-size:17px;font-weight:600;color:#5d546b}
+    .ecoa-login label{display:block;margin:0 0 14px;font-weight:700;font-size:14px}
+    .ecoa-login input{display:block;width:100%;box-sizing:border-box;margin-top:6px;min-height:46px;padding:0 14px;border:1.5px solid #d9d3e2;border-radius:12px;font:inherit;background:#fff;color:inherit}
+    .ecoa-login input:focus{outline:none;border-color:#8b63c9;box-shadow:0 0 0 3px rgba(139,99,201,.2)}
+    .ecoa-login button{width:100%;min-height:48px;margin-top:6px;border:0;border-radius:999px;background:#251d33;color:#fff;font:800 16px system-ui,sans-serif;cursor:pointer}
+    .ecoa-login button:disabled{opacity:.6;cursor:wait}
+    .ecoa-login .erro{min-height:1.5em;margin:12px 0 0;color:#b3261e;font-size:14px;text-align:center}
+    .ecoa-login .esq{display:block;margin:14px auto 0;background:none;border:0;color:#5d546b;font:600 14px system-ui,sans-serif;text-decoration:underline;cursor:pointer;width:auto;min-height:44px}
+  </style>
 </head>
 <body>
-  <!-- Painel de edição (Decap CMS). A configuração está em admin/config.yml -->
-  <script src="https://unpkg.com/decap-cms@3.3.3/dist/decap-cms.js"></script>
-  <!-- Pre-visualizacao ao vivo (computador / telemovel) -->
-  <script src="/admin/preview.js"></script>
-  <!-- Atalho para a lista de pedidos de reserva -->
-  <a href="/admin/pedidos.html" style="position:fixed;right:16px;bottom:16px;z-index:9999;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#251d33;color:#fff;font:800 15px system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(37,29,51,.25)">Pedidos recebidos</a>
+  <!-- Ecrã de entrada: utilizador "admin" (ou o email de quem foi convidado) e palavra-passe -->
+  <div class="ecoa-login" id="ecoa-login" hidden>
+    <form id="ecoa-form" autocomplete="on">
+      <p class="logo" aria-hidden="true"><b>E</b><b>C</b><b>O</b><b>A</b></p>
+      <h1>Painel de edição</h1>
+      <label>Utilizador<input name="username" id="ecoa-user" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label>Palavra-passe<input name="password" id="ecoa-pass" type="password" autocomplete="current-password" required></label>
+      <button type="submit" id="ecoa-entrar">Entrar</button>
+      <p class="erro" id="ecoa-erro" role="alert"></p>
+      <button type="button" class="esq" id="ecoa-esq">Esqueci-me da palavra-passe</button>
+    </form>
+  </div>
+
+  <script>
+  (function () {
+    const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+    const ecra = document.getElementById('ecoa-login');
+    let carregado = false;
+
+    // Carrega o painel (Decap CMS) e depois a pré-visualização e o atalho dos pedidos
+    function abrirPainel() {
+      if (carregado) return; carregado = true;
+      ecra.hidden = true;
+      const s = document.createElement('script');
+      s.src = 'https://unpkg.com/decap-cms@3.3.3/dist/decap-cms.js';
+      s.onload = () => {
+        const p = document.createElement('script'); p.src = '/admin/preview.js'; document.body.appendChild(p);
+        const a = document.createElement('a');
+        a.href = '/admin/pedidos.html'; a.textContent = 'Pedidos recebidos';
+        a.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:9999;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#251d33;color:#fff;font:800 15px system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(37,29,51,.25)';
+        document.body.appendChild(a);
+      };
+      document.body.appendChild(s);
+    }
+
+    function mostrarEntrada() { ecra.hidden = false; document.getElementById('ecoa-user').focus(); }
+
+    // No computador (localhost) o painel usa o servidor local e não precisa de login
+    if (local) { abrirPainel(); return; }
+
+    const ident = window.netlifyIdentity;
+    if (!ident) { mostrarEntrada(); document.getElementById('ecoa-erro').textContent = 'Não foi possível carregar o login. Recarrega a página.'; return; }
+
+    ident.on('init', u => { if (u) abrirPainel(); else mostrarEntrada(); });
+    ident.on('login', () => { ident.close(); if (!carregado) abrirPainel(); });
+    ident.on('logout', () => { if (carregado) location.reload(); });
+
+    document.getElementById('ecoa-esq').addEventListener('click', () => ident.open('login'));
+
+    document.getElementById('ecoa-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = document.getElementById('ecoa-entrar'), erro = document.getElementById('ecoa-erro');
+      btn.disabled = true; btn.textContent = 'A entrar…'; erro.textContent = '';
+      try {
+        const r = await fetch('/.netlify/functions/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ utilizador: document.getElementById('ecoa-user').value, palavra_passe: document.getElementById('ecoa-pass').value })
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.access_token) throw new Error(d.erro || 'Não foi possível entrar.');
+        // Guarda a sessão como o Netlify Identity faz, para o painel a reconhecer
+        await ident.gotrue.createUser(d, true);
+        location.reload();
+      } catch (err) {
+        erro.textContent = err.message;
+        btn.disabled = false; btn.textContent = 'Entrar';
+      }
+    });
+  })();
+  </script>
 </body>
 </html>
