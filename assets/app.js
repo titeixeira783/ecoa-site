@@ -139,34 +139,58 @@
       const inner = `${url(p.logo) ? `<img src="${url(p.logo)}" alt="">` : ''}${esc(p.nome)}`;
       return url(p.link) ? `<a href="${url(p.link)}" target="_blank" rel="noopener">${inner}</a>` : `<span class="p">${inner}</span>`;
     }).join('');
-    $('plist').innerHTML = `<div class="ptrack"><div class="pgroup">${h}</div><div class="pgroup" aria-hidden="true" inert>${h}</div></div>`;
+    /* três cópias: em repouso a roleta fica na do meio, para haver espaço para deslizar para os dois lados */
+    $('plist').innerHTML = `<div class="ptrack"><div class="pgroup" aria-hidden="true" inert>${h}</div><div class="pgroup">${h}</div><div class="pgroup" aria-hidden="true" inert>${h}</div></div>`;
     /* roleta: anda sozinha e pode ser arrastada com o rato ou o dedo */
     const pl = $('plist');
     if (parc.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const SPEED = 40; /* px por segundo */
-      let g = 0, pos = 0, last = 0, hover = false, down = false, idleUntil = 0;
+      let g = 0, pos = 0, last = 0, hover = false, down = false, idleUntil = 0, escrito = -1;
+      let toque = false, inercia = false, tSettle = 0, mexeu = false;
       let dragId = null, sx = 0, sl = 0, moved = false, blockClick = false;
       const now = () => performance.now();
-      const active = () => down || now() < idleUntil;
-      const rest = () => { idleUntil = now() + 2000; };
-      const measure = () => { const f = pl.querySelector('.pgroup'); g = f ? f.offsetWidth : 0; if (g) { pos = ((pl.scrollLeft % g) + g) % g; pl.scrollLeft = pos; } };
+      const parado = () => down || toque || inercia || now() < idleUntil;
+      const rest = (ms = 2000) => { idleUntil = Math.max(idleUntil, now() + ms); };
+      const escrever = x => { pl.scrollLeft = x; escrito = pl.scrollLeft; };
+      /* mantém a posição na cópia do meio (entre g e 2g), sem salto visível */
+      const centrar = () => {
+        if (!g) return;
+        const x = pl.scrollLeft;
+        if (x >= 2 * g) escrever(x - g); else if (x < g) escrever(x + g);
+        pos = pl.scrollLeft;
+      };
+      const measure = () => {
+        const f = pl.querySelector('.pgroup'); const ng = f ? f.offsetWidth : 0;
+        if (!ng) return;
+        const rel = g ? ((pl.scrollLeft % g) + g) % g : 0;
+        g = ng; escrever(g + Math.min(rel, g - 1)); pos = pl.scrollLeft;
+      };
       measure();
       pl.querySelectorAll('img').forEach(i => { if (!i.complete) i.addEventListener('load', measure); });
       addEventListener('resize', measure);
+      if (document.fonts) document.fonts.ready.then(measure);
 
-      /* volta ao início sem salto quando o utilizador chega a uma das pontas */
+      /* fim de um deslize (com o dedo a inércia continua depois de o largar) */
+      const settle = () => {
+        if (toque || !mexeu) return;
+        mexeu = false; inercia = false; centrar(); rest(2500);
+      };
       pl.addEventListener('scroll', () => {
-        if (!g) return;
-        if (pl.scrollLeft >= g) pl.scrollLeft -= g;
-        else if (pl.scrollLeft <= 0 && active()) pl.scrollLeft += g;
+        if (Math.abs(pl.scrollLeft - escrito) > 1) {
+          /* foi o utilizador (dedo, roda, trackpad), não a animação */
+          mexeu = true; rest(2500);
+          if (!toque && !inercia) centrar();
+          clearTimeout(tSettle); tSettle = setTimeout(settle, 150);
+        }
       }, { passive: true });
+      pl.addEventListener('scrollend', () => { clearTimeout(tSettle); settle(); }, { passive: true });
 
       const tick = t => {
         const dt = last ? Math.min(t - last, 1000) : 0; last = t;
-        if (g && !hover && !active()) {
+        if (g && !hover && !parado()) {
           pos += SPEED * dt / 1000;
-          if (pos >= g) pos -= g;
-          pl.scrollLeft = pos;
+          if (pos >= 2 * g) pos -= g; else if (pos < g) pos += g;
+          escrever(pos);
         } else pos = pl.scrollLeft;
         requestAnimationFrame(tick);
       };
@@ -174,10 +198,12 @@
 
       pl.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; });
       pl.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hover = false; });
-      pl.addEventListener('wheel', rest, { passive: true });
-      pl.addEventListener('touchstart', () => { down = true; }, { passive: true });
-      pl.addEventListener('touchend', () => { down = false; rest(); }, { passive: true });
-      pl.addEventListener('touchcancel', () => { down = false; rest(); }, { passive: true });
+      pl.addEventListener('wheel', () => rest(), { passive: true });
+      /* com o dedo: o deslize é o do próprio telemóvel; a animação só espera */
+      pl.addEventListener('touchstart', () => { toque = true; inercia = true; mexeu = true; clearTimeout(tSettle); }, { passive: true });
+      const fimToque = () => { toque = false; rest(2500); clearTimeout(tSettle); tSettle = setTimeout(settle, 150); };
+      pl.addEventListener('touchend', fimToque, { passive: true });
+      pl.addEventListener('touchcancel', fimToque, { passive: true });
       pl.addEventListener('dragstart', e => e.preventDefault());
 
       /* arrastar com o rato */
@@ -191,8 +217,8 @@
         if (!moved && Math.abs(dx) > 5) { moved = true; pl.setPointerCapture(dragId); pl.classList.add('dragging'); }
         if (!moved) return;
         let x = sl - dx;
-        if (g) { while (x >= g) { x -= g; sl -= g; } while (x <= 0) { x += g; sl += g; } }
-        pl.scrollLeft = x;
+        if (g) { while (x >= 2 * g) { x -= g; sl -= g; } while (x < g) { x += g; sl += g; } }
+        escrever(x);
       });
       const endDrag = e => {
         if (e.pointerId !== dragId) return;
