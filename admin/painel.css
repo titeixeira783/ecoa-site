@@ -421,3 +421,5 @@ dialog .acoes { justify-content: flex-end; }
 .btn.olho { color: var(--verde); }
 .btn.olho.fechado { color: var(--ink2); background: var(--soft); }
 .btn.olho svg { display: block; }
+.ped.clicavel { cursor: pointer; }
+.ped.clicavel:hover { box-shadow: 0 4px 14px rgba(37,29,51,.12); }

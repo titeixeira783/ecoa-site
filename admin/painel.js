@@ -1235,7 +1235,8 @@
     const abrir = p => { P.aberto = p.id; history.replaceState(null, '', '#pedidos'); $('.editor').scrollTop = 0; mostrarSecao(); };
     const cartao = p => {
       const ns = notasDe(p), ck = p.checklist || [], ult = ns.filter(n => !n.auto).slice(-1)[0];
-      return h('article', { class: 'ped ' + classeEstado(p.estado) },
+      return h('article', { class: 'ped clicavel ' + classeEstado(p.estado), title: 'Abrir pedido',
+        onclick: e => { if (e.target.closest('button, a, input, select, textarea, label') || String(window.getSelection() || '')) return; abrir(p); } },
         h('div', { class: 'ped-cab' },
           h('div', null, h('span', { class: 'pill' }, p.estado), p.manual ? h('span', { class: 'ped-orig' }, '✍ ' + (p.via || 'Manual')) : null, h('h2', null, p.nome || 'Sem nome')),
           h('span', { class: 'quando' }, dataHora(p.data_envio))),
