@@ -850,6 +850,7 @@
   function vGaleria() {
     const G = E.dados.galeria; G.itens = G.itens || [];
     const arr = G.itens;
+    const lim = G.limite_inicio || 3;
     const cartao = (x, i) => {
       x.fotos = (x.fotos || []).map(F);
       if (aberto('itens', i)) {
@@ -907,7 +908,9 @@
         return formulario(E.novoItem ? 'Novo momento' : 'Editar momento', [
           h('div', { class: 'grelha' },
             campo(x, 'titulo', 'Nome do espetáculo ou momento', { obr: true, ex: 'ex.: Natal na Avó Mimi' }),
-            campo(x, 'quando', 'Quando', { ex: 'ex.: Dezembro 2026' }),
+            (() => { const id = nid(); const mes = h('input', { id, type: 'month', onchange: e => { x.data = e.target.value; const t = textoMes(x.data); if (t) x.quando = t; mudou(); } }); mes.value = chaveP(x);
+              return h('div', { class: 'campo' }, h('label', { for: id }, 'Quando (mês e ano)'), h('div', { class: 'caixa' }, mes),
+                h('span', { class: 'dica' }, 'Na página «Galeria» os momentos aparecem por esta data, do mais recente para o mais antigo.')); })(),
             campo(x, 'texto', 'Texto curto', { tipo: 'area', linhas: 2, larga: true }),
             h('div', { class: 'larga' }, escolhaCor(x))),
           h('div', { class: 'grupo' }, tituloFotos, h('p', null, 'As 4 primeiras aparecem na página inicial. Arrasta as fotos para mudar a ordem (ou usa as setas).'), fotos)
@@ -916,18 +919,22 @@
       const vs = x.fotos.filter(f => f.foto);
       return h('div', { class: 'item' },
         h('div', { class: 'barra', style: `background:${corHex(x.cor)}` }),
-        h('div', { class: 'txt' }, h('b', null, x.titulo || 'Sem nome', i < 3 ? h('span', { class: 'selo' }, 'Na página inicial') : null),
+        h('div', { class: 'txt' }, h('b', null, x.titulo || 'Sem nome', i < lim ? h('span', { class: 'selo' }, 'Na página inicial') : null, !chaveP(x) ? h('span', { class: 'selo' }, 'Sem mês') : null),
           h('span', null, [x.quando, `${vs.length} foto(s)`].filter(Boolean).join(' · ')),
           h('div', { class: 'mini' }, vs.slice(0, 6).map(f => h('img', { src: ver(f.foto), alt: '', loading: 'lazy' })), vs.length > 6 ? h('span', null, `+${vs.length - 6}`) : null)),
         botoesItem('itens', i, { arr, nome: x.titulo, ordem: true }));
     };
     return [
-      cabecalho('Galeria de fotos', 'Fotos de espetáculos e momentos já realizados. Os 3 primeiros da lista aparecem na página inicial; todos aparecem na página «Galeria».',
+      cabecalho('Galeria de fotos', `Fotos de espetáculos e momentos já realizados. Na página inicial aparecem os ${lim} primeiros desta lista, pela ordem que escolheres (usa as setas). Na página «Galeria» aparecem todos, por data.`,
         h('button', { type: 'button', class: 'btn esc', onclick: () => {
-          arr.unshift({ titulo: '', quando: '', texto: '', cor: 'auto', fotos: [] });
+          const d = new Date(), data = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+          arr.unshift({ titulo: '', data, quando: textoMes(data), texto: '', cor: 'auto', fotos: [] });
           E.aberto = { lista: 'itens', i: 0 }; E.novoItem = true; mudou(); mostrarSecao(true);
         } }, '+ Adicionar momento')),
       textoSecao('galeria', campo(G, 'titulo', 'Título', { larga: true }), campo(G, 'intro', 'Frase de introdução', { tipo: 'area', linhas: 2, larga: true })),
+      h('div', { class: 'limite' }, h('label', { for: 'limite-gal' }, 'Na página inicial mostrar'),
+        (() => { const inp = h('input', { id: 'limite-gal', type: 'number', min: 1, max: 12, inputmode: 'numeric', onchange: e => { const n = Math.max(1, Math.min(12, parseInt(e.target.value, 10) || 3)); e.target.value = n; G.limite_inicio = n; mudou(); mostrarSecao(); } }); inp.value = lim; return inp; })(),
+        h('span', null, 'momentos (os primeiros da lista).')),
       arr.length ? h('div', { class: 'lista' }, arr.map(cartao)) : h('div', { class: 'vazio' }, 'Ainda não há fotos.')
     ];
   }

@@ -24,7 +24,8 @@
           "foto": "/images/uploads/galeria/natal-na-avo-mimi-4.jpg",
           "autor": ""
         }
-      ]
+      ],
+      "data": "2026-12"
     },
     {
       "titulo": "Pano para Curtas",
@@ -60,7 +61,8 @@
           "foto": "/images/uploads/galeria/pano-para-curtas-7.jpg",
           "autor": ""
         }
-      ]
+      ],
+      "data": "2026-09"
     },
     {
       "titulo": "Natal 2025",
@@ -84,7 +86,9 @@
           "foto": "/images/uploads/galeria/natal-2025-4.jpg",
           "autor": ""
         }
-      ]
+      ],
+      "data": "2025-12"
     }
-  ]
+  ],
+  "limite_inicio": 3
 }

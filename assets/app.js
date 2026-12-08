@@ -272,7 +272,7 @@
       if (GA.titulo) $('gal-titulo').textContent = GA.titulo;
       $('gal-intro').textContent = GA.intro || '';
       const cGal = cores(GI);
-      $('gallist').innerHTML = GI.slice(0, 3).map((x, i) => {
+      $('gallist').innerHTML = GI.slice(0, GA.limite_inicio || 3).map((x, i) => {
         const fotos = x.fotos.map(F).filter(f => url(f.foto));
         return `<article class="galitem" style="--c:${cGal[i].c}"><header><span class="m">${esc(x.quando)}</span><h3>${esc(x.titulo)}</h3>${x.texto ? `<p>${esc(x.texto)}</p>` : ''}</header><div class="gwrap"><div class="gphotos">${fotos.slice(0, 4).map(f => `<a href="${url(f.foto)}"${f.autor ? ` data-autor="${esc(f.autor)}"` : ''}><img src="${url(f.foto)}" alt="${esc(x.titulo)}" loading="lazy"></a>`).join('')}</div><a class="gmore" href="galeria.html#${slug(x.titulo)}">Ver mais fotos${fotos.length > 4 ? ` (${fotos.length})` : ''} &rarr;</a></div></article>`;
       }).join('') + `<p class="gall"><a class="btn" href="galeria.html">Ver galeria completa</a></p>`;
