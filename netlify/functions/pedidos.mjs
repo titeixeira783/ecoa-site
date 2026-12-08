@@ -1,6 +1,9 @@
 // Painel "Pedidos recebidos" (separador #pedidos do painel /admin)
 // GET                    -> lista os pedidos do formulário (Netlify Forms) com o "ticket" guardado de cada um
 // POST { id, ...campos } -> guarda campos do ticket: estado, notas, checklist, local, links (fotos/documentos)
+// POST { criar: true, dados } -> cria um pedido à mão (telefone, email…), guardado só aqui (id começa por m-)
+// POST { id, dados }       -> muda os dados de um pedido feito à mão
+// POST { id, apagar: true } -> apaga um pedido feito à mão
 // Tudo fica no Netlify Blobs deste site (privado: só quem entra no painel consegue ver).
 // Só funciona para quem entrou no painel (Netlify Identity).
 // Variável de ambiente (Netlify → Site configuration → Environment variables):
@@ -32,6 +35,19 @@ const limparNotas = l => (Array.isArray(l) ? l : []).slice(0, 500)
 const limparLinks = l => (Array.isArray(l) ? l : []).slice(0, 100)
   .map(x => ({ nome: txt(x?.nome, 120), url: txt(x?.url, 1000), t: txt(x?.t, 40) }))
   .filter(x => /^https?:\/\//i.test(x.url));
+const ORIGENS = ['Telefone', 'Email', 'Pessoalmente', 'Redes sociais', 'Outro'];
+const limparDados = d => ({
+  nome: txt(d?.nome, 200), entidade: txt(d?.entidade, 200), email: txt(d?.email, 200), telefone: txt(d?.telefone, 60),
+  espetaculo: txt(d?.espetaculo, 200), data: txt(d?.data, 40), publico: txt(d?.publico, 20), mensagem: txt(d?.mensagem, 4000),
+  via: ORIGENS.includes(d?.via) ? d.via : 'Outro'
+});
+const vistaManual = (id, x) => ({
+  id, manual: true, data_envio: x.criado || x.atualizado || '',
+  nome: x.nome || '', entidade: x.entidade || '', email: x.email || '', telefone: x.telefone || '',
+  espetaculo: x.espetaculo || '', data: x.data || '', publico: x.publico || '', mensagem: x.mensagem || '', via: x.via || 'Outro',
+  estado: ESTADOS.includes(x.estado) ? x.estado : 'Novo', nota: x.nota || '', notas: x.notas || [],
+  checklist: x.checklist || [], local: x.local || '', links: x.links || []
+});
 const limparChecklist = l => (Array.isArray(l) ? l : []).slice(0, 200)
   .map(c => ({ texto: txt(c?.texto, 300), feito: Boolean(c?.feito) }))
   .filter(c => c.texto.trim());
@@ -45,9 +61,30 @@ export default async (req, context) => {
   if (req.method === 'POST') {
     let body;
     try { body = await req.json(); } catch { return json({ erro: 'Pedido inválido' }, 400); }
+    if (body?.criar) {
+      const dados = limparDados(body.dados);
+      if (!dados.nome.trim()) return json({ erro: 'Falta o nome' }, 400);
+      const id = 'm-' + crypto.randomUUID().replace(/-/g, '').slice(0, 16);
+      const agora = new Date().toISOString();
+      const novo = { manual: true, criado: agora, atualizado: agora, estado: 'Novo', ...dados };
+      await store.setJSON(id, novo);
+      return json({ ok: true, pedido: vistaManual(id, novo) });
+    }
     const id = String(body?.id ?? '').trim();
     if (!/^[\w-]{1,64}$/.test(id)) return json({ erro: 'Dados inválidos' }, 400);
     const atual = (await store.get(id, { type: 'json' })) || {};
+    const manual = id.startsWith('m-') && atual.manual;
+    if (body?.apagar) {
+      if (!manual) return json({ erro: 'Só se podem apagar pedidos feitos à mão' }, 400);
+      await store.delete(id);
+      return json({ ok: true });
+    }
+    if ('dados' in body) {
+      if (!manual) return json({ erro: 'Dados inválidos' }, 400);
+      const dados = limparDados(body.dados);
+      if (!dados.nome.trim()) return json({ erro: 'Falta o nome' }, 400);
+      Object.assign(atual, dados);
+    }
 
     // campos do ticket (só os que vierem no pedido)
     if ('estado' in body) {
@@ -64,14 +101,21 @@ export default async (req, context) => {
     return json({ ok: true });
   }
 
+  // pedidos feitos à mão (guardados só no Blobs)
+  const { blobs } = await store.list({ prefix: 'm-' });
+  const manuais = (await Promise.all(blobs.map(async b => {
+    const x = await store.get(b.key, { type: 'json' });
+    return x && x.manual ? vistaManual(b.key, x) : null;
+  }))).filter(Boolean);
+
   const siteId = context?.site?.id || process.env.SITE_ID;
   const tokenNetlify = process.env.NETLIFY_API_TOKEN;
-  if (!siteId || !tokenNetlify) return json({ erro: 'Falta configurar NETLIFY_API_TOKEN' }, 500);
+  if (!siteId || !tokenNetlify) return json({ pedidos: manuais, erro: 'Falta configurar NETLIFY_API_TOKEN' });
 
   const r = await fetch(`https://api.netlify.com/api/v1/sites/${siteId}/submissions?per_page=100`, {
     headers: { Authorization: `Bearer ${tokenNetlify}` }
   });
-  if (!r.ok) return json({ erro: 'Não foi possível ler os pedidos do Netlify' }, 502);
+  if (!r.ok) return json({ pedidos: manuais, erro: 'Não foi possível ler os pedidos do formulário do site' });
   const subs = await r.json();
 
   const pedidos = await Promise.all(subs.map(async s => {
@@ -96,5 +140,5 @@ export default async (req, context) => {
       links: extra.links || []
     };
   }));
-  return json({ pedidos });
+  return json({ pedidos: [...pedidos, ...manuais] });
 };
