@@ -4,7 +4,7 @@ Não é preciso saber programar. Tudo se faz no painel.
 
 ## Entrar
 
-1. Abrir **o endereço do site + `/admin`** (ex.: `https://ecoapl.netlify.app/admin`).
+1. Abrir **o endereço do site + `/admin`** (ex.: `https://associacaoecoa.netlify.app/admin`).
 2. Em **Utilizador** escrever `admin` e em **Palavra-passe** a palavra-passe da conta da ECOA. Carregar em **Entrar**.
 
 O utilizador `admin` corresponde à conta partilhada da associação (o email dessa conta está guardado no Netlify, na variável `ADMIN_EMAIL`). A palavra-passe é a que foi escolhida ao aceitar o convite do Netlify Identity. O Chrome pode guardá-la, para não ter de a escrever sempre.
