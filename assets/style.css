@@ -363,3 +363,7 @@ html[data-tema] body{background:var(--bg)}
   .v-pascoa{width:40px}
 }
 @media(prefers-reduced-motion:reduce){.tema-viagem{display:none}}
+
+/* página do percurso (arquivo) */
+#tlarq .ano{font-size:34px;margin:36px 0 18px;color:var(--ink)}
+#tlarq .ano:first-child{margin-top:10px}

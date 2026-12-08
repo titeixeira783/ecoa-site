@@ -290,6 +290,9 @@
     // agenda por ordem de data
     const ev = E.dados.agenda.eventos || [];
     ev.sort((a, b) => String(a.data || '').localeCompare(String(b.data || '')));
+    // percurso do mais recente para o mais antigo
+    const pc = E.dados.percurso.itens || [];
+    pc.sort((a, b) => chaveP(b).localeCompare(chaveP(a)));
   }
 
   function validar() {
@@ -379,7 +382,7 @@
     agenda: [{ t: 'Agenda', a: 'agenda' }],
     espetaculos: [{ t: 'Espetáculos', a: 'espetaculos' }],
     galeria: [{ t: 'Página inicial', a: 'galeria' }, { t: 'Página da galeria', u: '/galeria.html', a: '' }],
-    percurso: [{ t: 'Percurso', a: 'percurso' }],
+    percurso: [{ t: 'Página inicial', a: 'percurso' }, { t: 'Página do percurso', u: '/percurso.html', a: '' }],
     parceiros: [{ t: 'Parceiros', a: 'parceiros' }],
     tema: [{ t: 'Topo', a: 'topo' }],
     contactos: [{ t: 'Contactos', a: 'contactos' }],
@@ -463,6 +466,7 @@
 
   /* ======================= secções ======================= */
   const SECOES = [
+    { id: 'pedidos', t: 'Pedidos recebidos', cor: '#d8463b', grupo: 'Reservas' },
     { id: 'agenda', t: 'Agenda', cor: '#3fa595', f: 'agenda', grupo: 'O que mostramos' },
     { id: 'espetaculos', t: 'Espetáculos', cor: '#d8463b', f: 'espetaculos' },
     { id: 'galeria', t: 'Galeria de fotos', cor: '#8b63c9', f: 'galeria' },
@@ -508,39 +512,113 @@
   const aberto = (lista, i) => E.aberto && E.aberto.lista === lista && E.aberto.i === i;
 
   /* ---------- Agenda ---------- */
+  const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+  const MESES_L = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const isoD = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const segunda = d => { const r = new Date(d.getFullYear(), d.getMonth(), d.getDate()); r.setDate(r.getDate() - (r.getDay() + 6) % 7); return r; };
+  const minutos = h => { const m = /(\d{1,2})\s*[h:]\s*(\d{2})?/i.exec(h || ''); return m ? (+m[1]) * 60 + (+(m[2] || 0)) : 9999; };
+  const AG = { vista: localStorage.getItem('ecoa-ag-vista') || 'lista', ref: new Date() };
+
   function vAgenda() {
     const A = E.dados.agenda; A.eventos = A.eventos || [];
     const arr = A.eventos;
-    const hoje = new Date().toISOString().slice(0, 10);
-    const cartao = (e, i) => {
-      if (aberto('eventos', i)) return formulario(E.novoItem ? 'Nova data' : 'Editar data', h('div', { class: 'grelha tres' },
+    const hoje = isoD(new Date());
+    const novo = data => {
+      arr.push({ data: data || '', hora: '', titulo: '', local: '', descricao: '', link: '', cor: 'verde', publico: true, nota: '' });
+      E.aberto = { lista: 'eventos', i: arr.length - 1 }; E.novoItem = true; mudou(); mostrarSecao(true);
+    };
+    const abrir = i => { E.aberto = { lista: 'eventos', i }; E.novoItem = false; mostrarSecao(true); };
+    const form = (e, i) => {
+      const nota = h('div', { class: 'larga' });
+      const desenhaNota = () => nota.replaceChildren(e.publico === false
+        ? h('div', { class: 'aviso' }, h('span', null, 'Esta data fica só no painel, para gestão interna. Não aparece no site.'))
+        : h('div', { class: 'aviso info' }, h('span', null, 'Esta data aparece na agenda do site.')));
+      desenhaNota();
+      const tg = interruptor(e, 'publico', 'Pública (aparece no site)', true);
+      tg.querySelector('input').addEventListener('change', desenhaNota);
+      return formulario(E.novoItem ? 'Nova data' : 'Editar data', h('div', { class: 'grelha tres' },
         campo(e, 'data', 'Dia', { tipo: 'date', obr: true }),
         campo(e, 'hora', 'Hora', { ex: 'ex.: 10h30' }),
         campo(e, 'titulo', 'Espetáculo ou evento', { obr: true, ex: 'ex.: Natal na Avó Mimi' }),
+        h('div', { class: 'larga' }, tg), nota,
         campo(e, 'local', 'Local', { ex: 'ex.: Theatro Club, Póvoa de Lanhoso', larga: true }),
         campo(e, 'descricao', 'Frase curta', { tipo: 'area', linhas: 2, ex: 'ex.: Sessão aberta ao público, entrada livre.', larga: true }),
         campo(e, 'link', 'Link para bilhetes ou mais informações', { tipo: 'url', ex: 'https://…', larga: true, dica: 'Opcional. Aparece como «Mais informações».' }),
+        campo(e, 'nota', 'Nota interna', { tipo: 'area', linhas: 2, ex: 'ex.: ensaio às 9h, levar som. Contacto: …', larga: true, dica: 'Só aparece aqui no painel.' }),
         h('div', { class: 'larga' }, escolhaCor(e))), arr, i);
+    };
+    const interno = e => e.publico === false ? h('span', { class: 'selo interno' }, 'Interno') : null;
+    const cartao = (e, i) => {
+      if (aberto('eventos', i)) return form(e, i);
       const d = e.data ? new Date(e.data + 'T12:00') : null;
-      return h('div', { class: 'item' + (e.data && e.data < hoje ? ' passado' : '') },
+      return h('div', { class: 'item' + (e.data && e.data < hoje ? ' passado' : '') + (e.publico === false ? ' privado' : '') },
         h('div', { class: 'data', style: `background:${corHex(e.cor)}` }, h('b', null, d ? d.getDate() : '?'), h('span', null, d ? MESES[d.getMonth()] : '')),
-        h('div', { class: 'txt' }, h('b', null, e.titulo || 'Sem nome'), h('span', null, [e.hora, e.local].filter(Boolean).join(' · ') || ' ')),
+        h('div', { class: 'txt' }, h('b', null, e.titulo || 'Sem nome', interno(e)), h('span', null, [e.hora, e.local].filter(Boolean).join(' · ') || ' ')),
         botoesItem('eventos', i, { arr, nome: e.titulo }));
     };
-    const idx = arr.map((e, i) => i);
-    const fut = idx.filter(i => !arr[i].data || arr[i].data >= hoje || aberto('eventos', i));
-    const pas = idx.filter(i => !fut.includes(i)).reverse();
-    return [
-      cabecalho('Agenda', 'As próximas datas em que o público vos pode ver. Ficam ordenadas pelo dia, sozinhas.',
-        h('button', { type: 'button', class: 'btn esc', onclick: () => {
-          arr.push({ data: '', hora: '', titulo: '', local: '', descricao: '', link: '', cor: 'verde' });
-          E.aberto = { lista: 'eventos', i: arr.length - 1 }; E.novoItem = true; mudou(); mostrarSecao(true);
-        } }, '+ Adicionar data')),
-      h('div', { class: 'rotulo' }, 'Próximas'),
-      fut.length ? h('div', { class: 'lista' }, fut.map(i => cartao(arr[i], i))) : h('div', { class: 'vazio' }, 'Não há datas marcadas. Carrega em «+ Adicionar data».'),
-      pas.length ? h('details', { class: 'passados' }, h('summary', null, `Já realizadas (${pas.length}) · no site aparecem as 3 mais recentes como «Realizado»`),
-        h('div', { class: 'lista' }, pas.map(i => cartao(arr[i], i)))) : null
+
+    const vistaBtn = (v, t) => h('button', { type: 'button', 'aria-pressed': String(AG.vista === v), onclick: () => { AG.vista = v; localStorage.setItem('ecoa-ag-vista', v); mostrarSecao(); } }, t);
+    const topo = [
+      cabecalho('Agenda', 'Todas as datas da associação. As públicas aparecem no site; as internas ficam só aqui no painel.',
+        h('button', { type: 'button', class: 'btn esc', onclick: () => novo('') }, '+ Adicionar data')),
+      h('div', { class: 'ag-barra' }, h('div', { class: 'seg', role: 'group', 'aria-label': 'Vista' }, vistaBtn('lista', 'Lista'), vistaBtn('mes', 'Mês'), vistaBtn('semana', 'Semana')),
+        h('span', { class: 'ag-leg' }, h('i', { class: 'lg-pub' }), 'Pública', h('i', { class: 'lg-int' }), 'Interna'))
     ];
+
+    if (AG.vista === 'lista') {
+      const idx = arr.map((e, i) => i);
+      const fut = idx.filter(i => !arr[i].data || arr[i].data >= hoje || aberto('eventos', i));
+      const pas = idx.filter(i => !fut.includes(i)).reverse();
+      return [...topo,
+        h('div', { class: 'rotulo' }, 'Próximas'),
+        fut.length ? h('div', { class: 'lista' }, fut.map(i => cartao(arr[i], i))) : h('div', { class: 'vazio' }, 'Não há datas marcadas. Carrega em «+ Adicionar data».'),
+        pas.length ? h('details', { class: 'passados' }, h('summary', null, `Já realizadas (${pas.length}) · no site aparecem as 3 públicas mais recentes como «Realizado»`),
+          h('div', { class: 'lista' }, pas.map(i => cartao(arr[i], i)))) : null];
+    }
+
+    // calendário (mês ou semana)
+    const mes = AG.vista === 'mes';
+    const r = AG.ref;
+    const ini = mes ? segunda(new Date(r.getFullYear(), r.getMonth(), 1)) : segunda(r);
+    const nDias = mes ? Math.ceil(((new Date(r.getFullYear(), r.getMonth() + 1, 0) - ini) / 864e5 + 1) / 7) * 7 : 7;
+    const porDia = {};
+    arr.forEach((e, i) => { if (e.data) (porDia[e.data] = porDia[e.data] || []).push(i); });
+    Object.values(porDia).forEach(l => l.sort((a, b) => minutos(arr[a].hora) - minutos(arr[b].hora)));
+    const fim = new Date(ini); fim.setDate(fim.getDate() + nDias - 1);
+    const titulo = mes ? `${MESES_L[r.getMonth()]} ${r.getFullYear()}`
+      : `${ini.getDate()} ${MESES_L[ini.getMonth()].slice(0, 3)} – ${fim.getDate()} ${MESES_L[fim.getMonth()].slice(0, 3)} ${fim.getFullYear()}`;
+    const mover = n => { AG.ref = mes ? new Date(r.getFullYear(), r.getMonth() + n, 1) : new Date(r.getFullYear(), r.getMonth(), r.getDate() + 7 * n); mostrarSecao(); };
+    const chip = i => {
+      const e = arr[i];
+      return h('button', { type: 'button', class: 'ev-chip' + (e.publico === false ? ' int' : '') + (aberto('eventos', i) ? ' sel' : ''), style: `--c:${corHex(e.cor)}`,
+        title: [e.hora, e.titulo, e.local, e.publico === false ? '(interna)' : ''].filter(Boolean).join(' · '),
+        onclick: ev => { ev.stopPropagation(); abrir(i); } },
+        e.hora ? h('small', null, e.hora) : null, h('span', null, e.titulo || 'Sem nome'),
+        !mes && e.local ? h('em', null, e.local) : null);
+    };
+    const celulas = [];
+    for (let k = 0; k < nDias; k++) {
+      const d = new Date(ini); d.setDate(ini.getDate() + k);
+      const ds = isoD(d), fora = mes && d.getMonth() !== r.getMonth();
+      celulas.push(h('div', { class: 'cal-dia' + (fora ? ' fora' : '') + (ds === hoje ? ' hoje' : '') + (ds < hoje ? ' antes' : ''), onclick: () => novo(ds), title: 'Carrega para adicionar uma data neste dia' },
+        h('div', { class: 'cal-num' }, mes ? null : h('span', null, DIAS[k] + ' '), d.getDate()),
+        (porDia[ds] || []).map(chip),
+        h('span', { class: 'cal-mais', 'aria-hidden': 'true' }, '+')));
+    }
+    const abertoForm = E.aberto && E.aberto.lista === 'eventos' && arr[E.aberto.i] ? form(arr[E.aberto.i], E.aberto.i) : null;
+    const semData = arr.map((e, i) => i).filter(i => !arr[i].data && !aberto('eventos', i));
+    return [...topo,
+      abertoForm,
+      h('div', { class: 'cal-nav' },
+        h('button', { type: 'button', class: 'btn ico', 'aria-label': 'Anterior', onclick: () => mover(-1) }, '‹'),
+        h('button', { type: 'button', class: 'btn peq', onclick: () => { AG.ref = new Date(); mostrarSecao(); } }, 'Hoje'),
+        h('button', { type: 'button', class: 'btn ico', 'aria-label': 'Seguinte', onclick: () => mover(1) }, '›'),
+        h('h2', null, titulo)),
+      h('div', { class: 'cal ' + (mes ? 'mes' : 'semana') },
+        mes ? DIAS.map(d => h('div', { class: 'cal-cab' }, d)) : null,
+        celulas),
+      h('p', { class: 'dica-cal' }, 'Carrega num dia vazio para adicionar uma data. Carrega numa data para a editar.'),
+      semData.length ? h('div', { class: 'lista' }, semData.map(i => cartao(arr[i], i))) : null];
   }
 
   /* ---------- Espetáculos ---------- */
@@ -571,7 +649,7 @@
             campo(x, 'titulo', 'Título', { obr: true, larga: true }),
             campo(x, 'tipo', 'Tipo', { ex: 'ex.: Espetáculo, Mini-conto, Animação interativa' }),
             campo(x, 'temporada', 'Temporada', { ex: 'ex.: Natal', dica: 'Aparece como etiqueta no cartão.' }),
-            h('div', { class: 'larga' }, interruptor(x, 'visivel', 'Mostrar no site')),
+            h('div', { class: 'larga' }, interruptor(x, 'visivel', 'Visível no site (desliga para guardar aqui um espetáculo que ainda não está disponível)')),
             campoImagem(x, 'foto', 'Foto', { larga: true, dica: 'De preferência horizontal.' }),
             h('div', { class: 'larga' }, escolhaCor(x, 'cor', 'Cor do cartão')),
             campo(x, 'sinopse', 'Sinopse', { tipo: 'area', linhas: 5, larga: true })),
@@ -586,14 +664,17 @@
           h('div', { class: 'grupo' }, h('h2', null, 'Botão no cartão'), opc, linkCampo)
         ], arr, i);
       }
-      return h('div', { class: 'item' },
-        x.foto ? h('img', { class: 'thumb', src: ver(x.foto), alt: '' }) : h('div', { class: 'thumb' }),
-        h('div', { class: 'txt' }, h('b', null, x.titulo || 'Sem título', x.visivel === false ? h('span', { class: 'selo' }, 'Escondido') : null),
+      const vis = h('input', { type: 'checkbox', role: 'switch', 'aria-label': 'Visível no site', onchange: e => { x.visivel = e.target.checked; mudou(); mostrarSecao(); } });
+      vis.checked = x.visivel !== false;
+      return h('div', { class: 'item' + (x.visivel === false ? ' privado' : '') },
+        x.foto ? h('img', { class: 'thumb' + (x.visivel === false ? ' apagada' : ''), src: ver(x.foto), alt: '' }) : h('div', { class: 'thumb' }),
+        h('div', { class: 'txt' }, h('b', null, x.titulo || 'Sem título', x.visivel === false ? h('span', { class: 'selo interno' }, 'Escondido do site') : null),
           h('span', null, [x.tipo, x.temporada].filter(Boolean).join(' · ') || ' ')),
+        h('label', { class: 'interr vis', title: 'Mostrar ou esconder no site' }, vis, h('span', null, x.visivel === false ? 'Escondido' : 'Visível')),
         botoesItem('itens', i, { arr, nome: x.titulo, ordem: true }));
     };
     return [
-      cabecalho('Espetáculos', 'Os espetáculos que escolas e entidades podem reservar. A ordem aqui é a ordem no site.',
+      cabecalho('Espetáculos', 'Os espetáculos que escolas e entidades podem reservar. A ordem aqui é a ordem no site. Os que estiverem «Escondido» ficam guardados aqui mas não aparecem no site.',
         h('button', { type: 'button', class: 'btn esc', onclick: () => {
           arr.unshift({ titulo: '', tipo: 'Espetáculo', temporada: '', cor: 'verde', visivel: true, foto: '', sinopse: '', publico: '', duracao: '', lotacao: '', espaco: '', ficha_tecnica: '', dossier: '', bilhetes: { tipo: 'site', link: '', texto: '' } });
           E.aberto = { lista: 'itens', i: 0 }; E.novoItem = true; mudou(); mostrarSecao(true);
@@ -663,27 +744,50 @@
   }
 
   /* ---------- Percurso ---------- */
+  // chave de ordenação "AAAA-MM": usa o campo data; se faltar, tenta ler o texto «quando» (ex.: «Abril 2026»)
+  const MES_ABR = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  function chaveP(x) {
+    if (/^\d{4}-\d{2}$/.test(x.data || '')) return x.data;
+    const t = String(x.quando || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const a = /(\d{4})/.exec(t); if (!a) return '';
+    const m = MES_ABR.findIndex(n => new RegExp('\\b' + n).test(t));
+    return a[1] + '-' + String(m < 0 ? 1 : m + 1).padStart(2, '0');
+  }
+  const textoMes = v => { const m = /^(\d{4})-(\d{2})$/.exec(v || ''); if (!m) return ''; const n = MESES_L[+m[2] - 1]; return n[0].toUpperCase() + n.slice(1) + ' ' + m[1]; };
   function vPercurso() {
     const P = E.dados.percurso; P.itens = P.itens || [];
     const arr = P.itens;
-    const cartao = (x, i) => {
-      if (aberto('itens', i)) return formulario(E.novoItem ? 'Novo momento' : 'Editar momento', h('div', { class: 'grelha' },
-        campo(x, 'quando', 'Quando', { ex: 'ex.: Abril 2026' }),
-        campo(x, 'titulo', 'Título', { obr: true }),
-        campo(x, 'texto', 'Texto', { tipo: 'area', linhas: 3, larga: true }),
-        campoImagem(x, 'foto', 'Foto', { larga: true })), arr, i);
+    const cartao = (x, i, pos) => {
+      if (aberto('itens', i)) {
+        const id = nid();
+        const quandoBox = h('div', { class: 'larga' });
+        const desenhaQuando = () => quandoBox.replaceChildren(campo(x, 'quando', 'Texto que aparece no site', { ex: 'ex.: Abril 2026', dica: 'Preenche-se sozinho quando escolhes o mês. Podes mudar, por exemplo para «Verão 2025».' }));
+        const mes = h('input', { id, type: 'month', onchange: e => { x.data = e.target.value; const t = textoMes(x.data); if (t) x.quando = t; mudou(); desenhaQuando(); } });
+        mes.value = chaveP(x);
+        desenhaQuando();
+        return formulario(E.novoItem ? 'Novo momento' : 'Editar momento', h('div', { class: 'grelha' },
+          h('div', { class: 'campo' }, h('label', { for: id }, 'Mês', h('span', { class: 'obr', 'aria-hidden': 'true' }, ' *')), h('div', { class: 'caixa' }, mes),
+            h('span', { class: 'dica' }, 'Serve para ordenar: o mais recente fica sempre em cima.')),
+          campo(x, 'titulo', 'Título', { obr: true }),
+          quandoBox,
+          campo(x, 'texto', 'Texto', { tipo: 'area', linhas: 3, larga: true }),
+          campoImagem(x, 'foto', 'Foto', { larga: true })), arr, i);
+      }
       return h('div', { class: 'item' },
         x.foto ? h('img', { class: 'thumb', src: ver(x.foto), alt: '' }) : h('div', { class: 'thumb' }),
-        h('div', { class: 'txt' }, h('b', null, x.titulo || 'Sem título'), h('span', null, x.quando || ' ')),
-        botoesItem('itens', i, { arr, nome: x.titulo, ordem: true }));
+        h('div', { class: 'txt' }, h('b', null, x.titulo || 'Sem título', pos < 4 ? h('span', { class: 'selo verde' }, 'Página inicial') : null, !chaveP(x) ? h('span', { class: 'selo' }, 'Sem mês') : null),
+          h('span', null, x.quando || ' ')),
+        botoesItem('itens', i, { arr, nome: x.titulo }));
     };
+    const ord = arr.map((x, i) => i).sort((a, b) => chaveP(arr[b]).localeCompare(chaveP(arr[a])) || a - b);
     return [
-      cabecalho('Percurso', 'A história da associação, do momento mais antigo (em cima) para o mais recente. No site aparece do mais recente para o mais antigo.',
+      cabecalho('Percurso', 'A história da associação, sempre do mais recente para o mais antigo (a ordem é automática). Na página inicial aparecem os 4 mais recentes; os restantes ficam na página «Percurso», com o botão «Ver mais».',
         h('button', { type: 'button', class: 'btn esc', onclick: () => {
-          arr.push({ quando: '', titulo: '', texto: '', foto: '' });
+          const d = new Date(); const data = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+          arr.push({ data, quando: textoMes(data), titulo: '', texto: '', foto: '' });
           E.aberto = { lista: 'itens', i: arr.length - 1 }; E.novoItem = true; mudou(); mostrarSecao(true);
         } }, '+ Adicionar momento')),
-      arr.length ? h('div', { class: 'lista' }, arr.map(cartao)) : h('div', { class: 'vazio' }, 'Ainda não há momentos.')
+      arr.length ? h('div', { class: 'lista' }, ord.map((i, pos) => cartao(arr[i], i, pos))) : h('div', { class: 'vazio' }, 'Ainda não há momentos.')
     ];
   }
 
@@ -795,13 +899,124 @@
     ];
   }
 
-  const VISTAS = { agenda: vAgenda, espetaculos: vEspetaculos, galeria: vGaleria, percurso: vPercurso, parceiros: vParceiros, tema: vTema, contactos: vContactos, textos: vTextos };
+  /* ---------- Pedidos recebidos ---------- */
+  const ESTADOS = [
+    { v: 'Novo', c: 'novo' }, { v: 'Em contacto', c: 'contacto' }, { v: 'Confirmado', c: 'confirmado' }, { v: 'Recusado', c: 'recusado' }
+  ];
+  const CAMPOS_P = [['entidade', 'Entidade'], ['email', 'Email'], ['telefone', 'Telefone'], ['espetaculo', 'Espetáculo'], ['data', 'Data pretendida'], ['publico', 'Nº de pessoas'], ['mensagem', 'Mensagem']];
+  const PAPI = '/.netlify/functions/pedidos';
+  const P = { lista: null, erro: '', q: '', filtro: '', t: null };
+  const classeEstado = v => (ESTADOS.find(x => x.v === v) || ESTADOS[0]).c;
+  const dataHora = v => { const d = new Date(v); return isNaN(d) ? '' : d.toLocaleString('pt-PT', { dateStyle: 'medium', timeStyle: 'short' }); };
+  const EXEMPLO = () => [
+    { id: 'ex1', data_envio: new Date(Date.now() - 36e5).toISOString(), nome: 'Ana Silva (exemplo)', entidade: 'EB1 de Exemplo', email: 'ana@exemplo.pt', telefone: '912 345 678', espetaculo: 'Natal na Avó Mimi', data: '2026-12-18', publico: '45', mensagem: 'Duas turmas do 1.º ano.', estado: 'Novo', nota: '' },
+    { id: 'ex2', data_envio: new Date(Date.now() - 864e5 * 2).toISOString(), nome: 'Rui Costa (exemplo)', entidade: 'Junta de Freguesia', email: 'rui@exemplo.pt', telefone: '', espetaculo: 'O Carteiro e a Duende', data: '2027-01-10', publico: '80', mensagem: '', estado: 'Em contacto', nota: 'Liguei dia 6, aguarda confirmação.' },
+    { id: 'ex3', data_envio: new Date(Date.now() - 864e5 * 6).toISOString(), nome: 'Escola do Bosque (exemplo)', entidade: '', email: 'geral@exemplo.pt', telefone: '', espetaculo: 'Um Conto de Natal no Bosque', data: '2026-12-13', publico: '30', mensagem: '', estado: 'Confirmado', nota: '' },
+    { id: 'ex4', data_envio: new Date(Date.now() - 864e5 * 9).toISOString(), nome: 'Pedro (exemplo)', entidade: '', email: 'p@exemplo.pt', telefone: '', espetaculo: '', data: '2026-12-24', publico: '10', mensagem: 'Festa de anos.', estado: 'Recusado', nota: 'Sem disponibilidade nesse dia.' }
+  ];
+  async function tokenP() { const u = window.netlifyIdentity && window.netlifyIdentity.currentUser(); if (!u) throw new Error('auth'); return u.jwt(); }
+  async function carregarPedidos(silencioso) {
+    if (LOCAL) { if (!P.lista) P.lista = EXEMPLO(); atualizarSino(); return; }
+    try {
+      const r = await fetch(PAPI, { headers: { Authorization: 'Bearer ' + await tokenP() } });
+      if (r.status === 401) throw new Error('auth');
+      if (!r.ok) throw new Error('http');
+      const d = await r.json();
+      P.lista = (d.pedidos || []).sort((a, b) => String(b.data_envio).localeCompare(String(a.data_envio)));
+      P.erro = '';
+    } catch (e) {
+      P.erro = e.message === 'auth' ? 'A sessão expirou. Sai e volta a entrar no painel.' : 'Não foi possível carregar os pedidos. Tenta outra vez daqui a pouco.';
+    }
+    atualizarSino();
+    if (E.secao === 'pedidos' && !silencioso) mostrarSecao();
+    else if (E.secao === 'pedidos' && !document.querySelector('.ped textarea:focus')) mostrarSecao();
+  }
+  function atualizarSino() {
+    const n = (P.lista || []).filter(p => p.estado === 'Novo').length;
+    const sino = $('#sino'); if (!sino) return;
+    sino.querySelector('.n').textContent = n > 9 ? '9+' : String(n);
+    sino.querySelector('.n').hidden = !n;
+    sino.classList.toggle('tem', n > 0);
+    sino.setAttribute('aria-label', n ? `${n} ${n === 1 ? 'pedido novo' : 'pedidos novos'}` : 'Pedidos recebidos: nenhum novo');
+    sino.title = sino.getAttribute('aria-label');
+    const ola = $('#cab-txt');
+    if (ola) ola.textContent = n ? `Tens ${n} ${n === 1 ? 'pedido novo' : 'pedidos novos'} por ver.` : '';
+    const m = $('.menu [data-s="pedidos"] .num'); if (m) { m.textContent = n; m.hidden = !n; }
+  }
+  async function guardarPedido(p, estado, nota, card) {
+    const antes = { estado: p.estado, nota: p.nota };
+    p.estado = estado; p.nota = nota;
+    card.className = 'ped ' + classeEstado(estado);
+    atualizarSino();
+    if (LOCAL) { toast('Guardado (exemplo; no site publicado fica gravado a sério)'); mostrarSecao(); return; }
+    try {
+      const r = await fetch(PAPI, { method: 'POST', headers: { Authorization: 'Bearer ' + await tokenP(), 'Content-Type': 'application/json' }, body: JSON.stringify({ id: p.id, estado, nota }) });
+      if (!r.ok) throw new Error();
+      toast('Guardado');
+    } catch (e) {
+      Object.assign(p, antes); toast('Não foi possível guardar. Tenta outra vez.', true);
+    }
+    atualizarSino(); mostrarSecao();
+  }
+  function vPedidos() {
+    const topo = h('div', { class: 'topo' },
+      h('div', null, h('h1', null, 'Pedidos recebidos'), h('p', null, 'Pedidos de reserva enviados pelo formulário do site. Os mais recentes aparecem primeiro. Muda o estado com um clique.')),
+      h('div', { class: 'acoes' },
+        h('button', { type: 'button', class: 'btn', onclick: () => { P.lista = LOCAL ? P.lista : null; mostrarSecao(); carregarPedidos(); } }, 'Atualizar'),
+        h('button', { type: 'button', class: 'btn', disabled: !(P.lista && P.lista.length) || null, onclick: exportarCsv }, 'Exportar CSV')));
+    const avisoLocal = LOCAL ? h('div', { class: 'aviso info' }, h('span', null, 'No computador vês pedidos de exemplo. Os pedidos verdadeiros aparecem no painel do site publicado.')) : null;
+    if (P.erro && !P.lista) return [topo, h('div', { class: 'aviso' }, h('span', null, P.erro))];
+    if (!P.lista) return [topo, h('div', { class: 'vazio' }, 'A carregar os pedidos…')];
+    const todos = P.lista;
+    const conta = v => todos.filter(p => p.estado === v).length;
+    const filtroBtn = (v, t, c) => h('button', { type: 'button', class: 'fchip ' + (c || ''), 'aria-pressed': String(P.filtro === v), onclick: () => { P.filtro = v; mostrarSecao(); } }, t, h('b', null, v ? conta(v) : todos.length));
+    const q = P.q.trim().toLowerCase();
+    const l = todos.filter(p => (!P.filtro || p.estado === P.filtro) && (!q || [p.nome, ...CAMPOS_P.map(c => p[c[0]]), p.nota].join(' ').toLowerCase().includes(q)));
+    const procura = h('input', { type: 'search', class: 'procura', placeholder: 'Procurar por nome, entidade, email, espetáculo…', 'aria-label': 'Procurar',
+      oninput: e => { P.q = e.target.value; const pos = e.target.selectionStart; mostrarSecao(); const n = $('.procura'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } } });
+    procura.value = P.q;
+    const cartao = p => {
+      const card = h('article', { class: 'ped ' + classeEstado(p.estado) });
+      const nota = h('textarea', { rows: 2, maxlength: 1000, placeholder: 'Nota interna (ex.: liguei dia 12, aguarda confirmação)', 'aria-label': 'Nota interna' });
+      nota.value = p.nota || '';
+      card.append(
+        h('div', { class: 'ped-cab' },
+          h('div', null, h('span', { class: 'pill' }, p.estado), h('h2', null, p.nome || 'Sem nome')),
+          h('span', { class: 'quando' }, dataHora(p.data_envio))),
+        h('dl', null, CAMPOS_P.filter(c => p[c[0]]).map(c => [h('dt', null, c[1]), h('dd', null,
+          c[0] === 'email' ? h('a', { href: 'mailto:' + p.email }, p.email)
+            : c[0] === 'telefone' ? h('a', { href: 'tel:' + String(p.telefone).replace(/\s/g, '') }, p.telefone)
+              : String(p[c[0]]))])),
+        h('div', { class: 'ped-pe' },
+          h('div', { class: 'estados', role: 'group', 'aria-label': 'Estado do pedido' },
+            ESTADOS.map(s => h('button', { type: 'button', class: s.c, 'aria-pressed': String(p.estado === s.v), onclick: () => { if (p.estado !== s.v) guardarPedido(p, s.v, nota.value, card); } }, s.v))),
+          h('div', { class: 'ped-nota' }, nota,
+            h('button', { type: 'button', class: 'btn esc peq', onclick: () => guardarPedido(p, p.estado, nota.value, card) }, 'Guardar nota'))));
+      return card;
+    };
+    return [topo, avisoLocal, P.erro ? h('div', { class: 'aviso' }, h('span', null, P.erro)) : null,
+      h('div', { class: 'ped-filtros' }, filtroBtn('', 'Todos'), ESTADOS.map(s => filtroBtn(s.v, s.v === 'Novo' ? 'Novos' : s.v === 'Em contacto' ? 'Em contacto' : s.v === 'Confirmado' ? 'Confirmados' : 'Recusados', s.c))),
+      procura,
+      !todos.length ? h('div', { class: 'vazio' }, 'Ainda não chegou nenhum pedido.')
+        : !l.length ? h('div', { class: 'vazio' }, 'Nenhum pedido corresponde à pesquisa.')
+          : h('div', { class: 'peds' }, l.map(cartao))];
+  }
+  function exportarCsv() {
+    const cols = [['data_envio', 'Data do pedido'], ['nome', 'Nome'], ...CAMPOS_P, ['estado', 'Estado'], ['nota', 'Nota']];
+    const cel = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+    const linhas = [cols.map(c => cel(c[1])).join(';'), ...(P.lista || []).map(p => cols.map(c => cel(c[0] === 'data_envio' ? dataHora(p.data_envio) : p[c[0]])).join(';'))];
+    const a = h('a', { href: URL.createObjectURL(new Blob(['﻿' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8' })), download: 'pedidos-ecoa.csv' });
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  const VISTAS = { pedidos: vPedidos, agenda: vAgenda, espetaculos: vEspetaculos, galeria: vGaleria, percurso: vPercurso, parceiros: vParceiros, tema: vTema, contactos: vContactos, textos: vTextos };
 
   /* ======================= montagem ======================= */
   let editorIn = null, editorEl = null, avisoEl = null;
   function mostrarSecao(irAoForm) {
     const y = editorEl.scrollTop;
     editorIn.replaceChildren(...[avisoEl, VISTAS[E.secao]()].flat(9).filter(Boolean));
+    const app = $('.app'); if (app) app.classList.toggle('sem-pv', E.secao === 'pedidos');
     document.querySelectorAll('.menu [data-s]').forEach(a => { if (a.dataset.s === E.secao) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     const f = document.getElementById('form-aberto');
     if (irAoForm && f) { f.scrollIntoView({ block: 'start', behavior: 'smooth' }); const i = f.querySelector('input,textarea'); if (i) setTimeout(() => i.focus({ preventScroll: true }), 300); }
@@ -813,6 +1028,7 @@
     history.replaceState(null, '', '#' + s);
     editorEl.scrollTop = 0;
     mostrarSecao();
+    if (s === 'pedidos') { carregarPedidos(true); return; }
     pv.preencherSel(); if (E.pv.visivel || pv.el.classList.contains('aberto')) pv.atualizar(true);
   }
 
@@ -823,10 +1039,9 @@
       SECOES.map(s => [
         s.grupo ? h('h2', null, s.grupo) : null,
         h('a', { href: '#' + s.id, 'data-s': s.id, 'data-f': s.f, onclick: e => { e.preventDefault(); irPara(s.id); } },
-          h('span', { class: 'dot', style: `background:${s.cor}` }), s.t, h('span', { class: 'mudou', title: 'Por publicar', hidden: true }))
+          h('span', { class: 'dot', style: `background:${s.cor}` }), s.t, s.id === 'pedidos' ? h('span', { class: 'num', hidden: true }) : h('span', { class: 'mudou', title: 'Por publicar', hidden: true }))
       ]),
       h('div', { class: 'fim' },
-        h('a', { href: '/admin/pedidos.html' }, 'Pedidos recebidos'),
         h('a', { href: '/', target: '_blank', rel: 'noopener' }, 'Abrir o site ↗'),
         !LOCAL ? h('button', { type: 'button', class: 'mi', onclick: async () => {
           if (alterados().length && !(await confirmar('Sair?', 'As alterações por publicar ficam guardadas neste navegador.', 'Sair'))) return;
@@ -847,7 +1062,11 @@
       } }, 'Desfazer'),
       h('button', { type: 'button', id: 'pub-btn', class: 'btn verde', onclick: publicar }, 'Publicar no site'));
     const mostrarPv = h('button', { type: 'button', id: 'pv-mostrar', class: 'btn esc pv-mostrar', hidden: E.pv.visivel || null, onclick: () => pv.mostrar() }, 'Mostrar pré-visualização');
-    const app = h('div', { class: 'app' }, nav, h('div', { class: 'main' }, corpo, barra), mostrarPv);
+    const sino = h('button', { type: 'button', id: 'sino', class: 'sino', onclick: () => irPara('pedidos') },
+      h('span', { html: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z"/></svg>' }),
+      h('span', { class: 'n', hidden: true }));
+    const cab = h('header', { class: 'cab' }, h('span', { id: 'cab-txt', class: 'cab-txt' }), sino);
+    const app = h('div', { class: 'app' }, nav, h('div', { class: 'main' }, cab, corpo, barra), mostrarPv);
     document.getElementById('painel').replaceChildren(app);
     if (!E.pv.visivel) pvEl.hidden = true;
 
@@ -889,6 +1108,9 @@
     atualizarBarra();
     pv.preencherSel();
     pv.atualizar(true);
+    carregarPedidos(true);
+    setInterval(() => { if (!document.hidden) carregarPedidos(true); }, 120000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) carregarPedidos(true); });
   }
 
   window.ecoaPainel = { iniciar };

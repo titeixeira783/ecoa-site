@@ -116,7 +116,7 @@
     $('showlist').addEventListener('click', e => { const b = e.target.closest('[data-esp]'); if (b) sel.value = b.dataset.esp; });
 
     /* agenda: próximos primeiro; mostra só os 3 últimos já realizados */
-    const evs = (A.eventos || []).map(e => ({ ...e, _d: parseData(e.data) })).filter(e => e._d);
+    const evs = (A.eventos || []).filter(e => e.publico !== false).map(e => ({ ...e, _d: parseData(e.data) })).filter(e => e._d);
     const futuros = evs.filter(e => e._d >= hoje).sort((a, b) => a._d - b._d);
     const passados = evs.filter(e => e._d < hoje).sort((a, b) => b._d - a._d).slice(0, 3);
     const evHtml = (e, past, i) => `<div class="ev${past ? ' past' : ''}" style="--c:${cor(e.cor, i).c}">
@@ -129,8 +129,19 @@
       passados.map((e, i) => evHtml(e, true, i)).join('');
 
     /* percurso */
-    $('tl').innerHTML = (P.itens || []).map((x, i) =>
-      `<div class="step" style="--c:${cor(x.cor, i).c}"><span class="m">${esc(x.quando)}</span><h3>${esc(x.titulo)}</h3><p>${esc(x.texto)}</p>${url(x.foto) ? `<img src="${url(x.foto)}" alt="${esc(x.titulo)}" loading="lazy">` : ''}</div>`).reverse().join('');
+    /* percurso: os 4 mais recentes; o resto fica em percurso.html */
+    const MES_ABR = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+    const chaveP = x => {
+      if (/^\d{4}-\d{2}$/.test(x.data || '')) return x.data;
+      const t = String(x.quando || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const a = /(\d{4})/.exec(t); if (!a) return '';
+      const m = MES_ABR.findIndex(n => new RegExp('\\b' + n).test(t));
+      return a[1] + '-' + String(m < 0 ? 1 : m + 1).padStart(2, '0');
+    };
+    const perc = (P.itens || []).map((x, i) => ({ x, i })).sort((a, b) => chaveP(b.x).localeCompare(chaveP(a.x)) || b.i - a.i).map(o => o.x);
+    $('tl').innerHTML = perc.slice(0, 4).map((x, i) =>
+      `<div class="step" style="--c:${cor(x.cor, i).c}"><span class="m">${esc(x.quando)}</span><h3>${esc(x.titulo)}</h3><p>${esc(x.texto)}</p>${url(x.foto) ? `<img src="${url(x.foto)}" alt="${esc(x.titulo)}" loading="lazy">` : ''}</div>`).join('');
+    const tlMais = $('tl-mais'); if (tlMais) tlMais.hidden = perc.length <= 4;
 
     /* parceiros */
     if (PA.titulo) $('parc-titulo').textContent = PA.titulo;
