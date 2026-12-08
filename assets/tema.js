@@ -31,9 +31,29 @@
     abril: n => `<svg class="d" viewBox="0 0 24 40" style="--i:${n}"><path d="M12 16v24" stroke="#3a7d44" stroke-width="2"/><path d="M12 18q-6-3-10-2" stroke="#3a7d44" stroke-width="2" fill="none"/><path d="M4 9q-1-6 3-8 2 3 5 1 3 2 5-1 4 2 3 8-3 7-8 7T4 9z" fill="currentColor"/><path d="M7 7l2 4m3-6v6m3-4-2 4" stroke="#fff" stroke-opacity=".45" stroke-width="1"/></svg>`
   };
   const QTD = { natal: 14, carnaval: 18, pascoa: 6, abril: 4 };
-  window.ecoaTema = function aplicarTema(escolha, faixa) {
+  /* faixa no topo: mensagem, cores e link escolhidos no painel (G = geral.json) */
+  function porFaixa(t, faixa, G) {
+    G = G || {};
+    const txt = String(faixa || '').trim();
+    if (!txt || G.tema_faixa_mostrar === false || document.querySelector('.tema-faixa')) return;
+    const previa = /[?&]preview=1/.test(location.search);
+    const chave = 'ecoa-faixa:' + t + ':' + txt;
+    let fechada = false; try { fechada = !previa && sessionStorage.getItem(chave) === '1'; } catch (e) {}
+    if (fechada) return;
+    const hex = v => /^#[0-9a-f]{6}$/i.test(String(v || '')) ? v : '';
+    const link = /^https?:\/\/|^\/|^#/i.test(String(G.tema_faixa_link || '').trim()) ? String(G.tema_faixa_link).trim() : '';
+    const b = document.createElement('div');
+    b.className = 'tema-faixa';
+    if (hex(G.tema_faixa_fundo)) b.style.background = G.tema_faixa_fundo;
+    if (hex(G.tema_faixa_texto)) b.style.color = G.tema_faixa_texto;
+    b.innerHTML = `<p>${link ? `<a href="${esc(link)}">${esc(txt)}</a>` : esc(txt)}</p><button type="button" aria-label="Fechar mensagem">×</button>`;
+    b.querySelector('button').addEventListener('click', () => { b.remove(); try { sessionStorage.setItem(chave, '1'); } catch (e) {} });
+    document.body.insertBefore(b, document.body.firstChild);
+  }
+  window.ecoaTema = function aplicarTema(escolha, faixa, G) {
     let t = String(escolha || '').toLowerCase();
     if (t === 'auto') t = temaAuto();
+    porFaixa(TEMAS.includes(t) ? t : 'nenhum', faixa, G);
     if (!TEMAS.includes(t)) return;
     document.documentElement.dataset.tema = t;
     decorarPagina(t);
@@ -44,15 +64,6 @@
         return `--x:${(n * 100 / QTD[t] + r(1) * 4).toFixed(1)}%;--s:${10 + Math.round(r(2) * 10)}px;--dur:${(10 + r(3) * 8).toFixed(1)}s;--del:${(-r(4) * 18).toFixed(1)}s;--y0:${Math.round(r(5) * 85)}%`;
       };
       hero.insertAdjacentHTML('afterbegin', `<div class="tema-deco" aria-hidden="true">${Array.from({ length: QTD[t] }, (_, n) => DECO[t](n).replace(`--i:${n}`, vars(n))).join('')}</div>`);
-    }
-    const txt = String(faixa || '').trim(), chave = 'ecoa-faixa:' + t + ':' + txt;
-    let fechada = false; try { fechada = sessionStorage.getItem(chave) === '1'; } catch (e) {}
-    if (txt && !fechada && !document.querySelector('.tema-faixa')) {
-      const b = document.createElement('div');
-      b.className = 'tema-faixa';
-      b.innerHTML = `<p>${esc(txt)}</p><button type="button" aria-label="Fechar mensagem">×</button>`;
-      b.querySelector('button').addEventListener('click', () => { b.remove(); try { sessionStorage.setItem(chave, '1'); } catch (e) {} });
-      document.body.insertBefore(b, document.body.firstChild);
     }
   }
 

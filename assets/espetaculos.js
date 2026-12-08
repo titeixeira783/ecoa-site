@@ -30,7 +30,7 @@
   Promise.all(['espetaculos', 'geral'].map(load)).then(([E, G]) => {
     document.querySelectorAll('[data-c]').forEach(el => { const v = G[el.dataset.c]; if (v) el.textContent = v; });
     const qs = new URLSearchParams(location.search);
-    if (window.ecoaTema) window.ecoaTema(qs.get('tema') || G.tema, qs.get('faixa') ?? G.tema_faixa);
+    if (window.ecoaTema) window.ecoaTema(qs.get('tema') || G.tema, qs.get('faixa') ?? G.tema_faixa, G);
     const C = G.contactos || {}, rod = $('rodape');
     if (rod) rod.textContent = ['Associação sem fins lucrativos', C.localidade, G.creditos_foto].filter(Boolean).join(' · ');
     const igUser = String(C.instagram || '').replace(/^@/, '').replace(/[^\w.]/g, '');

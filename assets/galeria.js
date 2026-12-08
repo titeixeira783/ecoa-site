@@ -25,7 +25,7 @@
   Promise.all(['galeria', 'geral'].map(load)).then(([GA, G]) => {
     document.querySelectorAll('[data-c]').forEach(el => { const v = G[el.dataset.c]; if (v) el.textContent = v; });
     const qs = new URLSearchParams(location.search);
-    if (window.ecoaTema) window.ecoaTema(qs.get('tema') || G.tema, qs.get('faixa') ?? G.tema_faixa);
+    if (window.ecoaTema) window.ecoaTema(qs.get('tema') || G.tema, qs.get('faixa') ?? G.tema_faixa, G);
     const C = G.contactos || {}, rod = $('rodape');
     if (rod) rod.textContent = ['Associação sem fins lucrativos', C.localidade, G.creditos_foto].filter(Boolean).join(' · ');
     if (GA.titulo) $('gal-titulo').textContent = GA.titulo;

@@ -70,7 +70,7 @@
 
     /* tema da época (escolhido no painel; ?tema=natal no endereço serve para pré-visualizar) */
     const qs = new URLSearchParams(location.search);
-    if (window.ecoaTema) window.ecoaTema(qs.get('tema') || G.tema, qs.get('faixa') ?? G.tema_faixa);
+    if (window.ecoaTema) window.ecoaTema(qs.get('tema') || G.tema, qs.get('faixa') ?? G.tema_faixa, G);
 
     /* valores */
     const cVal = cores(G.valores || []);

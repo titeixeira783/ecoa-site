@@ -399,9 +399,9 @@
     galeria: [{ t: 'Página inicial', a: 'galeria' }, { t: 'Página da galeria', u: '/galeria.html', a: '' }],
     percurso: [{ t: 'Página inicial', a: 'percurso' }, { t: 'Página do percurso', u: '/percurso.html', a: '' }],
     parceiros: [{ t: 'Parceiros', a: 'parceiros' }],
-    tema: [{ t: 'Topo', a: 'topo' }],
+    tema: [{ t: 'Topo', a: '' }],
     contactos: [{ t: 'Contactos', a: 'contactos' }],
-    textos: [{ t: 'Topo', a: 'topo' }, { t: 'Quem somos', a: 'sobre' }, { t: 'Espetáculos', a: 'espetaculos' }, { t: 'Agenda', a: 'agenda' }]
+    textos: [{ t: 'Topo', a: '' }, { t: 'Quem somos', a: 'sobre' }, { t: 'Espetáculos', a: 'espetaculos' }, { t: 'Agenda', a: 'agenda' }]
   };
   const pv = {
     el: null, frame: null, caixa: null, moldura: null, pos: null,
@@ -432,6 +432,7 @@
       const ir = () => {
         if (y != null) w.scrollTo({ top: y, behavior: 'instant' });
         else if (alvo) { const el = d.getElementById(alvo); if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' }); }
+        else w.scrollTo({ top: 0, behavior: 'instant' });
       };
       ir(); setTimeout(ir, 250); setTimeout(ir, 900);
     },
@@ -456,7 +457,18 @@
       this.moldura = h('div', { class: 'pv-moldura' }, this.frame);
       this.caixa = h('div', { class: 'pv-caixa' }, this.moldura);
       this.sel = h('select', { 'aria-label': 'Parte do site', onchange: e => { E.pv.pag = +e.target.value; this.atualizar(true); } });
-      this.el = h('aside', { class: 'pv', 'aria-label': 'Pré-visualização' },
+      const pega = h('div', { class: 'pv-pega', role: 'separator', 'aria-orientation': 'vertical', 'aria-label': 'Arrastar para mudar o tamanho da pré-visualização', title: 'Arrasta para aumentar ou diminuir · duplo clique volta ao normal', tabindex: 0 });
+      const larg = v => { const max = Math.max(360, window.innerWidth - 560); v = Math.max(340, Math.min(max, v)); this.el.style.width = v + 'px'; return v; };
+      pega.addEventListener('pointerdown', e => {
+        e.preventDefault(); pega.setPointerCapture(e.pointerId); document.body.classList.add('a-arrastar');
+        const x0 = e.clientX, w0 = this.el.getBoundingClientRect().width;
+        const mv = ev => larg(w0 + (x0 - ev.clientX));
+        const up = () => { pega.removeEventListener('pointermove', mv); document.body.classList.remove('a-arrastar'); localStorage.setItem('ecoa-pv-larg', Math.round(this.el.getBoundingClientRect().width)); };
+        pega.addEventListener('pointermove', mv); pega.addEventListener('pointerup', up, { once: true });
+      });
+      pega.addEventListener('dblclick', () => { this.el.style.width = ''; localStorage.removeItem('ecoa-pv-larg'); });
+      pega.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); localStorage.setItem('ecoa-pv-larg', larg(this.el.getBoundingClientRect().width + (e.key === 'ArrowLeft' ? 40 : -40))); } });
+      this.el = h('aside', { class: 'pv', 'aria-label': 'Pré-visualização' }, pega,
         h('div', { class: 'pv-barra' },
           h('span', null, 'Como fica no site'),
           h('div', { class: 'seg' }, modoBtn('pc', 'Computador'), modoBtn('tm', 'Telemóvel')),
@@ -467,6 +479,8 @@
         this.caixa,
         h('div', { class: 'pv-nota' }, 'Mostra as tuas alterações antes de publicar. Atualiza sozinho.'));
       new ResizeObserver(() => this.medir()).observe(this.caixa);
+      const guardada = +localStorage.getItem('ecoa-pv-larg');
+      if (guardada) this.el.style.width = Math.min(guardada, Math.max(360, window.innerWidth - 560)) + 'px';
       return this.el;
     },
     preencherSel() {
@@ -881,6 +895,41 @@
     { v: 'pascoa', t: 'Páscoa', d: 'Tons suaves de primavera.', c: ['#9fd3c7', '#f5c6d6', '#f3e08a'], bg: '#f3faf8' },
     { v: 'abril', t: '25 de Abril', d: 'Cravos vermelhos.', c: ['#d8463b', '#2f7d55', '#251d33'], bg: '#fbefed' }
   ];
+  // faixa no topo do site: mostrar/esconder, texto, cores e link
+  const FAIXA_FUNDOS = [{ v: '', n: 'Cor do tema', c: 'linear-gradient(90deg,#1e6b47,#b81f2a)' }, { v: '#251d33', n: 'Escuro', c: '#251d33' }, { v: '#3fa595', n: 'Verde', c: '#3fa595' }, { v: '#d8463b', n: 'Vermelho', c: '#d8463b' }, { v: '#8b63c9', n: 'Lilás', c: '#8b63c9' }, { v: '#e0a514', n: 'Amarelo', c: '#e0a514' }];
+  const FAIXA_TEXTOS = [{ v: '', n: 'Branco', c: '#ffffff' }, { v: '#251d33', n: 'Escuro', c: '#251d33' }];
+  function escolhaFaixa(G, chave, lista, rot, aoMudar) {
+    const wrap = h('div', { class: 'cores', role: 'group', 'aria-label': rot });
+    const desenha = () => {
+      const atual = G[chave] || '', propria = atual && !lista.some(c => c.v === atual);
+      const picker = h('input', { type: 'color', 'aria-label': 'Escolher outra cor', onchange: e => { G[chave] = e.target.value.toLowerCase(); mudou(); desenha(); aoMudar(); } });
+      picker.value = /^#[0-9a-f]{6}$/i.test(atual) ? atual : '#e86a92';
+      wrap.replaceChildren(...lista.map(c => h('button', { type: 'button', title: c.n, 'aria-label': c.n, 'aria-pressed': String(atual === c.v), style: `background:${c.c}` + (c.c === '#ffffff' ? ';box-shadow:inset 0 0 0 1px #d9d2e3' : ''), onclick: () => { G[chave] = c.v; mudou(); desenha(); aoMudar(); } })),
+        h('label', { class: 'cor-propria', title: 'Escolher outra cor', 'aria-pressed': String(!!propria), style: propria ? `background:${atual}` : '' }, picker),
+        h('span', { class: 'cor-nome' }, propria ? 'Cor própria' : (lista.find(c => c.v === atual) || lista[0]).n));
+    };
+    desenha();
+    return h('div', { class: 'campo' }, h('span', { class: 'lab' }, rot), wrap);
+  }
+  function vFaixa(G) {
+    const vis = G.tema_faixa_mostrar !== false;
+    const sw = h('input', { type: 'checkbox', role: 'switch', onchange: e => { G.tema_faixa_mostrar = e.target.checked; mudou(); mostrarSecao(); } });
+    sw.checked = vis;
+    const amostra = h('div', { class: 'faixa-amostra', 'aria-hidden': 'true' });
+    const pinta = () => { amostra.style.background = G.tema_faixa_fundo || FAIXA_FUNDOS[0].c; amostra.style.color = G.tema_faixa_texto || '#fff'; amostra.textContent = (G.tema_faixa || '').trim() || 'Escreve a mensagem em baixo'; };
+    pinta();
+    const msg = campo(G, 'tema_faixa', 'Mensagem', { ex: 'ex.: Boas Festas da ECOA!', dica: 'Se ficar em branco, a faixa não aparece.' });
+    msg.addEventListener('input', () => setTimeout(pinta, 0));
+    return h('div', { class: 'grupo' },
+      h('div', { class: 'faixa-cab' }, h('h2', null, 'Faixa no topo do site'),
+        h('label', { class: 'interr' }, sw, vis ? 'Visível' : 'Escondida')),
+      vis ? [
+        amostra,
+        msg,
+        h('div', { class: 'grelha' }, escolhaFaixa(G, 'tema_faixa_fundo', FAIXA_FUNDOS, 'Cor de fundo', pinta), escolhaFaixa(G, 'tema_faixa_texto', FAIXA_TEXTOS, 'Cor do texto', pinta)),
+        campo(G, 'tema_faixa_link', 'Link ao carregar na faixa', { tipo: 'url', ex: 'ex.: #reservas ou https://…', dica: 'Opcional. Por exemplo, para a página de reservas ou um evento.' })
+      ] : h('p', null, 'A faixa está escondida. Liga o botão para voltar a mostrá-la.'));
+  }
   function vTema() {
     const G = E.dados.geral;
     const grelha = h('div', { class: 'temas' });
@@ -895,8 +944,7 @@
     return [
       cabecalho('Tema do site', 'Escolhe como o site fica decorado. Basta carregar num cartão.'),
       grelha,
-      h('div', { class: 'grupo' },
-        campo(G, 'tema_faixa', 'Mensagem na faixa do topo', { ex: 'ex.: Boas Festas da ECOA!', dica: 'Aparece numa faixa colorida no topo do site enquanto houver um tema ativo. Podes deixar em branco.' }))
+      vFaixa(G)
     ];
   }
 

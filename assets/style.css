@@ -261,6 +261,7 @@ html[data-tema] body{background:var(--bg)}
 /* faixa com a mensagem do tema */
 .tema-faixa{position:relative;display:flex;justify-content:center;align-items:center;min-height:44px;padding:6px 56px;background:var(--btn,var(--ink));color:var(--on-btn,#fff);font-weight:800;font-size:15px;text-align:center}
 .tema-faixa p{margin:0;max-width:none}
+.tema-faixa a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .tema-faixa button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:inherit;font-size:26px;line-height:1;cursor:pointer;border-radius:50%}
 [data-tema="natal"] .tema-faixa{background:linear-gradient(90deg,#1e6b47,#b81f2a)}
 [data-tema="carnaval"] .tema-faixa{background:linear-gradient(90deg,#6d28d9,#e11d63 55%,#b36b00)}
