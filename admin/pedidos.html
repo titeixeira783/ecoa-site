@@ -45,6 +45,7 @@
   .saved{font-size:14px;color:var(--t);font-weight:700;min-height:1em}
   @media(max-width:640px){.edit{grid-template-columns:1fr}dl{grid-template-columns:1fr}dt{margin-top:6px}}
 </style>
+<script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
 </head>
 <body>
 <header><div class="in top">
@@ -72,12 +73,20 @@
   const out = $('out');
   let pedidos = [];
 
+  /* login com email e palavra-passe (Netlify Identity, o mesmo do painel) */
   let token = '';
-  try { token = (JSON.parse(localStorage.getItem('decap-cms-user') || 'null') || {}).token || ''; } catch (e) { token = ''; }
-  if (!token) {
-    out.innerHTML = '<p class="msg">Entra primeiro no painel. <a href="/admin/">Ir para o painel de edição</a> e voltar a esta página depois de entrar.</p>';
-  } else {
-    ESTADOS.forEach(e => $('filtro').insertAdjacentHTML('beforeend', `<option>${e}</option>`));
+  const ident = window.netlifyIdentity;
+  ESTADOS.forEach(e => $('filtro').insertAdjacentHTML('beforeend', `<option>${e}</option>`));
+  const pedirLogin = () => {
+    $('tools').hidden = true;
+    out.innerHTML = '<div class="msg"><p style="margin:0 0 12px">Entra com o teu email e palavra-passe para veres os pedidos.</p><button class="btn fill" id="entrar" type="button">Entrar</button></div>';
+    $('entrar').addEventListener('click', () => ident.open('login'));
+  };
+  const carregar = async () => {
+    const u = ident && ident.currentUser();
+    if (!u) { pedirLogin(); return; }
+    try { token = await u.jwt(); } catch (e) { pedirLogin(); return; }
+    out.innerHTML = '<p class="msg">A carregar…</p>';
     fetch(API, { headers: { Authorization: 'Bearer ' + token } })
       .then(r => r.status === 401 ? Promise.reject('auth') : r.ok ? r.json() : Promise.reject(r.status))
       .then(d => {
@@ -87,9 +96,16 @@
       })
       .catch(e => {
         out.innerHTML = e === 'auth'
-          ? '<p class="msg err">A tua conta não tem acesso aos pedidos. <a href="/admin/">Volta a entrar no painel</a> com uma conta autorizada.</p>'
+          ? '<p class="msg err">A tua sessão expirou ou não tem acesso. <a href="/admin/">Volta a entrar no painel</a>.</p>'
           : '<p class="msg err">Não foi possível carregar os pedidos. Esta página só funciona no site publicado no Netlify (ver LEIAME.md).</p>';
       });
+  };
+  if (!ident) {
+    out.innerHTML = '<p class="msg err">Não foi possível carregar o login. Esta página só funciona no site publicado no Netlify.</p>';
+  } else {
+    ident.on('init', carregar);
+    ident.on('login', () => { ident.close(); carregar(); });
+    ident.on('logout', pedirLogin);
   }
 
   const dataPT = v => { const d = new Date(v); return isNaN(d) ? '' : d.toLocaleString('pt-PT', { dateStyle: 'medium', timeStyle: 'short' }); };
@@ -121,7 +137,8 @@
     const card = b.closest('.card'), id = card.dataset.id, p = pedidos.find(x => String(x.id) === id);
     const estado = card.querySelector('.estado').value, nota = card.querySelector('.nota').value, ok = card.querySelector('.saved');
     b.disabled = true; ok.textContent = 'A guardar…';
-    fetch(API, { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ id, estado, nota }) })
+    Promise.resolve(ident && ident.currentUser() ? ident.currentUser().jwt() : token)
+      .then(tk => fetch(API, { method: 'POST', headers: { Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify({ id, estado, nota }) }))
       .then(r => r.ok ? r.json() : Promise.reject(r.status))
       .then(() => { p.estado = estado; p.nota = nota; card.dataset.estado = estado; ok.textContent = 'Guardado'; })
       .catch(() => { ok.style.color = 'var(--r)'; ok.textContent = 'Não foi possível guardar'; })

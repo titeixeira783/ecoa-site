@@ -4,8 +4,10 @@ Não é preciso saber programar. Tudo se faz no painel.
 
 ## Entrar
 
-1. Abrir **o endereço do site + `/admin`** (ex.: `https://ecoa.netlify.app/admin`).
-2. Carregar em **Entrar com GitHub** e usar a vossa conta.
+1. Abrir **o endereço do site + `/admin`** (ex.: `https://ecoapl.netlify.app/admin`).
+2. Carregar em **Entrar** e escrever o vosso **email e palavra-passe**.
+
+A primeira vez: quem gere o site convida-vos no Netlify (**Identity → Invite users**). Recebem um email, carregam no link e escolhem a vossa palavra-passe. Se se esquecerem dela, usem **Forgot password?** no ecrã de entrada.
 
 Do lado esquerdo aparecem as secções: **Agenda**, **Espetáculos**, **Percurso**, **Parceiros** e **Textos e contactos**.
 
@@ -48,4 +50,4 @@ Os pedidos feitos no formulário do site chegam por email ao endereço configura
 
 ## Correu mal?
 
-Todas as alterações ficam guardadas no histórico. Quem gere o GitHub pode repor qualquer versão anterior, por isso não há como perder o site.
+Todas as alterações ficam guardadas no histórico. Quem gere o site (no GitHub) pode repor qualquer versão anterior, por isso não há como perder o site.

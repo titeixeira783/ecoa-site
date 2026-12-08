@@ -149,5 +149,18 @@
 <script src="assets/tema.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/reveal.js"></script>
+<script>
+/* Convites e recuperação de palavra-passe do painel (Netlify Identity):
+   o widget só é carregado quando o link do email traz um código, e depois de entrar segue para /admin/ */
+if (/(invite|recovery|confirmation|email_change)_token=|access_token=/.test(location.hash)) {
+  const w = document.createElement('script');
+  w.src = 'https://identity.netlify.com/v1/netlify-identity-widget.js';
+  w.onload = () => {
+    window.netlifyIdentity.on('init', u => { if (u) location.href = '/admin/'; });
+    window.netlifyIdentity.on('login', () => { location.href = '/admin/'; });
+  };
+  document.head.appendChild(w);
+}
+</script>
 </body>
 </html>

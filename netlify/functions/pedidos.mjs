@@ -1,10 +1,9 @@
 // Painel "Pedidos recebidos" (/admin/pedidos.html)
 // GET  -> lista os pedidos do formulário (Netlify Forms) com o estado e a nota guardados
 // POST -> { id, estado, nota } guarda o estado e a nota de um pedido
-// Só funciona para quem entrou no painel com uma conta GitHub com permissão de escrita no repositório.
-// Variáveis de ambiente (Netlify → Site configuration → Environment variables):
+// Só funciona para quem entrou no painel (Netlify Identity: email e palavra-passe).
+// Variável de ambiente (Netlify → Site configuration → Environment variables):
 //   NETLIFY_API_TOKEN  token pessoal do Netlify
-//   GITHUB_REPO        ex.: ecoa-associacao/ecoa-site
 import { getStore } from '@netlify/blobs';
 
 const ESTADOS = ['Novo', 'Em contacto', 'Confirmado', 'Recusado'];
@@ -13,21 +12,21 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
   headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
 });
 
-async function autorizado(req) {
+// Confirma a sessão junto do próprio Netlify Identity do site (só utilizadores convidados conseguem entrar)
+async function autorizado(req, context) {
+  if (context?.clientContext?.user) return true;
   const m = /^Bearer\s+(\S+)$/i.exec(req.headers.get('authorization') || '');
-  const repo = process.env.GITHUB_REPO;
-  if (!m || !repo) return false;
-  const r = await fetch(`https://api.github.com/repos/${repo}`, {
-    headers: { Authorization: `Bearer ${m[1]}`, Accept: 'application/vnd.github+json', 'User-Agent': 'ecoa-site-pedidos' }
-  });
+  if (!m) return false;
+  const origem = new URL(req.url).origin;
+  const r = await fetch(`${origem}/.netlify/identity/user`, { headers: { Authorization: `Bearer ${m[1]}` } });
   if (!r.ok) return false;
-  const d = await r.json();
-  return d?.permissions?.push === true;
+  const u = await r.json().catch(() => null);
+  return Boolean(u && u.email);
 }
 
 export default async (req, context) => {
   if (!['GET', 'POST'].includes(req.method)) return json({ erro: 'Método não permitido' }, 405);
-  if (!(await autorizado(req))) return json({ erro: 'Sem acesso' }, 401);
+  if (!(await autorizado(req, context))) return json({ erro: 'Sem acesso' }, 401);
 
   const store = getStore('pedidos');
 

@@ -1,13 +1,13 @@
 # Painel de edição do site ECOA (Decap CMS)
-# Só é preciso alterar a linha "repo" uma vez, quando o projeto for criado no GitHub.
+# Login com email e palavra-passe (Netlify Identity + Git Gateway).
+# As pessoas são convidadas no Netlify: Identity → Invite users.
 
 # Para ver o painel no PC sem GitHub: correr "npx decap-server" nesta pasta.
 # Só funciona em localhost; no site publicado é ignorado.
 local_backend: true
 
 backend:
-  name: github
-  repo: titeixeira783/ecoa-site
+  name: git-gateway   # repositório: titeixeira783/ecoa-site
   branch: main
   commit_messages:
     update: "Atualiza {{collection}} «{{slug}}» (painel)"

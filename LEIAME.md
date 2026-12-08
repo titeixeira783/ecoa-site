@@ -27,16 +27,18 @@ GUIA-EDICAO.md        guia para a equipa que vai gerir o site
 3. Não é preciso mudar nada nas definições de build. Carregar em **Deploy**.
 4. O site fica em `https://algum-nome.netlify.app`. Em **Site configuration → Change site name** pode passar a `ecoa.netlify.app` (se estiver livre).
 
-## 3. Ligar o painel de edição
+## 3. Ligar o painel de edição (login com email e palavra-passe)
 
-1. No Netlify: **Site configuration → Access & security → OAuth → Install provider → GitHub**.
-2. Para preencher os dois campos, criar uma "OAuth App" no GitHub: **Settings → Developer settings → OAuth Apps → New OAuth App**
-   - Homepage URL: o endereço do site
-   - Authorization callback URL: `https://api.netlify.com/auth/done`
-3. Copiar o *Client ID* e o *Client Secret* gerados para o Netlify.
-4. Abrir `https://o-vosso-site/admin`, carregar em **Entrar com GitHub**. Pronto.
+O painel usa o **Netlify Identity**: cada pessoa entra com o seu email e uma palavra-passe, sem precisar de conta GitHub.
 
-**Dar acesso a outra pessoa:** essa pessoa cria uma conta GitHub gratuita. No repositório, em **Settings → Collaborators → Add people**, adiciona-se o nome dela. A partir daí entra no `/admin` com essa conta.
+1. No Netlify: **Site configuration → Identity → Enable Identity**.
+2. Em **Identity → Registration preferences**, escolher **Invite only** (só entra quem for convidado).
+3. Em **Identity → Services → Git Gateway**, carregar em **Enable Git Gateway**.
+4. Em **Identity → Invite users**, escrever o email de cada pessoa da equipa.
+
+Cada pessoa recebe um email de convite, carrega no link, escolhe a sua palavra-passe e fica logo dentro do painel. Daí em diante entra em `https://o-vosso-site/admin` com email e palavra-passe. Se se esquecer da palavra-passe, há a opção **Forgot password?** no ecrã de entrada.
+
+**Dar acesso a outra pessoa:** convidá-la em **Identity → Invite users**. **Tirar o acesso:** em **Identity**, abrir a pessoa e **Delete user**.
 
 ## 4. Receber os pedidos de reserva por email
 
@@ -47,12 +49,11 @@ No Netlify: **Forms →** ativar a deteção de formulários e voltar a publicar
 
 No painel de edição há um botão **Pedidos recebidos** (canto inferior direito) que abre `/admin/pedidos.html`. Aí vêem-se todos os pedidos do formulário, com estado (Novo, Em contacto, Confirmado, Recusado), uma nota interna, pesquisa, filtro e exportação para CSV.
 
-Para funcionar, no Netlify, em **Site configuration → Environment variables**, criar duas variáveis:
+Para funcionar, no Netlify, em **Site configuration → Environment variables**, criar uma variável:
 
 - `NETLIFY_API_TOKEN`: um token pessoal do Netlify. Criar em **User settings → Applications → Personal access tokens → New access token**.
-- `GITHUB_REPO`: o nome do repositório, ex.: `ecoa-associacao/ecoa-site`.
 
-Depois voltar a publicar (**Deploys → Trigger deploy**). Só quem consegue entrar no painel e tem permissão de escrita no repositório vê os pedidos.
+Depois voltar a publicar (**Deploys → Trigger deploy**). Só quem tem conta no painel (convidado no Netlify Identity) vê os pedidos, com o mesmo email e palavra-passe.
 
 Este painel **só funciona no site publicado**, não no computador.
 
