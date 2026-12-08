@@ -4,7 +4,7 @@
   const COR = { verde: 'var(--t)', amarelo: 'var(--y-d)', lilas: 'var(--v)', vermelho: 'var(--r)' };
   const ORDEM = ['verde', 'amarelo', 'lilas', 'vermelho'];
   const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-  const url = v => { const s = String(v ?? '').trim(); return /^(https?:\/\/|\/|images\/)/i.test(s) ? esc(s) : ''; };
+  const url = v => { const s = String(v ?? '').trim(); return /^(https?:\/\/|\/|images\/)/i.test(s) || (ecoaPreview && /^blob:/i.test(s)) ? esc(s) : ''; };
   const slug = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const F = f => typeof f === 'string' ? { foto: f, autor: '' } : (f || {});
   const $ = id => document.getElementById(id);

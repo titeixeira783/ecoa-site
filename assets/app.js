@@ -13,7 +13,8 @@
   const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const url = v => {
     const s = String(v ?? '').trim();
-    return /^(https?:\/\/|\/|images\/)/i.test(s) ? esc(s) : '';
+    // na pré-visualização do painel também aceita imagens ainda por publicar (blob:)
+    return /^(https?:\/\/|\/|images\/)/i.test(s) || (ecoaPreview && /^blob:/i.test(s)) ? esc(s) : '';
   };
   const $ = id => document.getElementById(id);
   const paras = t => String(t ?? '').split(/\n\s*\n/).filter(x => x.trim()).map(p => `<p>${esc(p.trim())}</p>`).join('');

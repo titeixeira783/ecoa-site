@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>ECOA · Painel de edição</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin/painel.css">
   <!-- Sessão do painel (Netlify Identity) -->
   <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
   <style>
@@ -37,26 +41,21 @@
     </form>
   </div>
 
+  <!-- Painel (aparece depois de entrar) -->
+  <div id="painel" hidden></div>
+  <script src="/admin/painel.js"></script>
+
   <script>
   (function () {
     const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
     const ecra = document.getElementById('ecoa-login');
     let carregado = false;
 
-    // Carrega o painel (Decap CMS) e depois a pré-visualização e o atalho dos pedidos
+    // Carrega o painel de edição da ECOA (admin/painel.js)
     function abrirPainel() {
       if (carregado) return; carregado = true;
       ecra.hidden = true;
-      const s = document.createElement('script');
-      s.src = 'https://unpkg.com/decap-cms@3.3.3/dist/decap-cms.js';
-      s.onload = () => {
-        const p = document.createElement('script'); p.src = '/admin/preview.js'; document.body.appendChild(p);
-        const a = document.createElement('a');
-        a.href = '/admin/pedidos.html'; a.textContent = 'Pedidos recebidos';
-        a.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:9999;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#251d33;color:#fff;font:800 15px system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(37,29,51,.25)';
-        document.body.appendChild(a);
-      };
-      document.body.appendChild(s);
+      window.ecoaPainel.iniciar();
     }
 
     function mostrarEntrada() { ecra.hidden = false; document.getElementById('ecoa-user').focus(); }
