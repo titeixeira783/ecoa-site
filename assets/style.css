@@ -369,3 +369,5 @@ html[data-tema] body{background:var(--bg)}
 /* página do percurso (arquivo) */
 #tlarq .ano{font-size:34px;margin:36px 0 18px;color:var(--ink)}
 #tlarq .ano:first-child{margin-top:10px}
+/* esconde o selo do Netlify (iframe injetado no site publicado) */
+#nl-badge-frame{display:none!important}

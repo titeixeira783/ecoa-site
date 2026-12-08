@@ -471,3 +471,5 @@ dialog.rc .acoes { flex-wrap: wrap; }
 .foto.arrasta { position: relative; z-index: 10; opacity: .9; box-shadow: 0 12px 30px rgba(37,29,51,.3); pointer-events: none; transition: none; }
 .fotos.a-ordenar { cursor: grabbing; }
 .foto.alvo { outline: 3px dashed var(--lilas); outline-offset: 3px; }
+/* esconde o selo do Netlify (iframe injetado no site publicado) */
+#nl-badge-frame{display:none!important}
