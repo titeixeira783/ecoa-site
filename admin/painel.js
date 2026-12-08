@@ -897,7 +897,9 @@
         h('div', { class: 'grelha' },
           campo(C, 'instagram', 'Instagram', { pre: '@', ex: 'nome de utilizador', limpar: v => v.replace(/^@+/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '').trim() }),
           campo(C, 'facebook_url', 'Página de Facebook', { tipo: 'url', ex: 'cola aqui o link da página' }),
-          campo(C, 'facebook_nome', 'Nome da página de Facebook', { larga: true, ex: 'ex.: ECOA - Encontros Criativos com Arte' }))),
+          campo(C, 'facebook_nome', 'Nome da página de Facebook', { larga: true, ex: 'ex.: ECOA - Encontros Criativos com Arte' }),
+          campo(C, 'linkedin_url', 'Página de LinkedIn', { tipo: 'url', ex: 'cola aqui o link da página' }),
+          campo(C, 'linkedin_nome', 'Nome no LinkedIn', { ex: 'ex.: Associação ECOA' }))),
       h('div', { class: 'grupo' }, h('h2', null, 'Onde estamos'),
         campo(C, 'localidade', 'Localidade', { ex: 'ex.: Póvoa de Lanhoso, Braga' }))
     ];

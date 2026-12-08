@@ -163,6 +163,7 @@ a.ccard:hover{transform:translateX(4px)}
 .ccard .ic{color:#fff}
 .ic.ig{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%)}
 .ic.fb{background:#0866FF}
+.ic.in{background:#0A66C2}
 .form{background:var(--card);border-radius:24px;padding:clamp(20px,3vw,32px);display:grid;gap:14px}
 .form label{display:grid;gap:6px;font-weight:700;font-size:15px}
 .form label i{color:var(--r);margin-left:2px;font-style:normal}
