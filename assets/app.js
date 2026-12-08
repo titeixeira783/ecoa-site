@@ -89,7 +89,9 @@
         default: return '';
       }
     };
-    $('showlist').innerHTML = shows.map((x, i) => {
+    const limite = Math.max(1, parseInt(E.limite_inicio, 10) || 6);
+    const showMais = $('show-mais'); if (showMais) showMais.hidden = shows.length <= limite;
+    $('showlist').innerHTML = shows.slice(0, limite).map((x, i) => {
       const k = cor(x.cor, i);
       const ficha = [
         ['Público', x.publico], ['Duração', x.duracao], ['Lotação', x.lotacao],
@@ -114,6 +116,9 @@
     const sel = $('f-esp');
     shows.forEach(x => { const o = document.createElement('option'); o.value = o.textContent = x.titulo; sel.appendChild(o); });
     $('showlist').addEventListener('click', e => { const b = e.target.closest('[data-esp]'); if (b) sel.value = b.dataset.esp; });
+    /* vindo da página dos espetáculos: já escolhe o espetáculo no formulário */
+    const espQ = new URLSearchParams(location.search).get('esp');
+    if (espQ && shows.some(x => x.titulo === espQ)) { sel.value = espQ; const rv = $('reservas'); if (rv) setTimeout(() => rv.scrollIntoView(), 50); }
 
     /* agenda: próximos primeiro; mostra só os 3 últimos já realizados */
     const evs = (A.eventos || []).filter(e => e.publico !== false).map(e => ({ ...e, _d: parseData(e.data) })).filter(e => e._d);

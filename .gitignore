@@ -1,4 +1,5 @@
-# Cópias de segurança feitas durante os ajustes (ficam só no PC)
+# Cópias de segurança feitas durante os ajustes (ficam só no PC, na pasta backups)
+backups/
 backup-*/
 content-backup-*/
 

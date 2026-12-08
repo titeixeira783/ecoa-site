@@ -380,7 +380,7 @@
   /* ======================= pré-visualização ======================= */
   const PAGS = {
     agenda: [{ t: 'Agenda', a: 'agenda' }],
-    espetaculos: [{ t: 'Espetáculos', a: 'espetaculos' }],
+    espetaculos: [{ t: 'Página inicial', a: 'espetaculos' }, { t: 'Página dos espetáculos', u: '/espetaculos.html', a: '' }],
     galeria: [{ t: 'Página inicial', a: 'galeria' }, { t: 'Página da galeria', u: '/galeria.html', a: '' }],
     percurso: [{ t: 'Página inicial', a: 'percurso' }, { t: 'Página do percurso', u: '/percurso.html', a: '' }],
     parceiros: [{ t: 'Parceiros', a: 'parceiros' }],
@@ -668,7 +668,8 @@
       vis.checked = x.visivel !== false;
       return h('div', { class: 'item' + (x.visivel === false ? ' privado' : '') },
         x.foto ? h('img', { class: 'thumb' + (x.visivel === false ? ' apagada' : ''), src: ver(x.foto), alt: '' }) : h('div', { class: 'thumb' }),
-        h('div', { class: 'txt' }, h('b', null, x.titulo || 'Sem título', x.visivel === false ? h('span', { class: 'selo interno' }, 'Escondido do site') : null),
+        h('div', { class: 'txt' }, h('b', null, x.titulo || 'Sem título', x.visivel === false ? h('span', { class: 'selo interno' }, 'Escondido do site')
+            : arr.filter(y => y.visivel !== false).indexOf(x) < (D.limite_inicio || 6) ? h('span', { class: 'selo verde' }, 'Página inicial') : null),
           h('span', null, [x.tipo, x.temporada].filter(Boolean).join(' · ') || ' ')),
         h('label', { class: 'interr vis', title: 'Mostrar ou esconder no site' }, vis, h('span', null, x.visivel === false ? 'Escondido' : 'Visível')),
         botoesItem('itens', i, { arr, nome: x.titulo, ordem: true }));
@@ -679,6 +680,12 @@
           arr.unshift({ titulo: '', tipo: 'Espetáculo', temporada: '', cor: 'verde', visivel: true, foto: '', sinopse: '', publico: '', duracao: '', lotacao: '', espaco: '', ficha_tecnica: '', dossier: '', bilhetes: { tipo: 'site', link: '', texto: '' } });
           E.aberto = { lista: 'itens', i: 0 }; E.novoItem = true; mudou(); mostrarSecao(true);
         } }, '+ Adicionar espetáculo')),
+      h('div', { class: 'limite' },
+        h('label', { for: 'limite-esp' }, 'Na página inicial mostrar até'),
+        (() => { const inp = h('input', { id: 'limite-esp', type: 'number', min: 1, max: 30, inputmode: 'numeric', onchange: e => {
+          const n = Math.max(1, Math.min(30, parseInt(e.target.value, 10) || 6)); e.target.value = n; D.limite_inicio = n; mudou(); mostrarSecao(); } });
+          inp.value = D.limite_inicio || 6; return inp; })(),
+        h('span', null, 'espetáculos visíveis. Se houver mais, aparece «Ver todos os espetáculos», que leva à página com todos.')),
       arr.length ? h('div', { class: 'lista' }, arr.map(cartao)) : h('div', { class: 'vazio' }, 'Ainda não há espetáculos.')
     ];
   }
