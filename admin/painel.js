@@ -526,10 +526,13 @@
       const y = this.pos, alvo = this.pagina().a;
       const ir = () => {
         if (y != null) w.scrollTo({ top: y, behavior: 'instant' });
-        else if (alvo) { const el = d.getElementById(alvo); if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' }); }
+        else if (alvo) { const el = d.getElementById(alvo); if (el) { const nav = d.querySelector('.nav'); w.scrollTo({ top: el.getBoundingClientRect().top + w.scrollY - (nav ? nav.offsetHeight : 0), behavior: 'instant' }); } }
         else w.scrollTo({ top: 0, behavior: 'instant' });
       };
-      ir(); setTimeout(ir, 250); setTimeout(ir, 900);
+      // a moldura nunca deve rolar (senão corta o topo do site)
+      const fixa = () => { [this.el, this.caixa, this.moldura].forEach(e => { if (e) e.scrollTop = 0; }); };
+      const tudo = () => { ir(); fixa(); };
+      tudo(); setTimeout(tudo, 250); setTimeout(tudo, 900);
     },
     medir() {
       if (!this.caixa || !this.frame) return;
@@ -541,6 +544,7 @@
       this.frame.style.width = fw + 'px'; this.frame.style.height = fh + 'px'; this.frame.style.transform = `scale(${k})`;
       this.moldura.style.width = Math.round(fw * k) + 'px'; this.moldura.style.height = Math.round(fh * k) + 'px';
       this.caixa.classList.toggle('tm', !pc);
+      [this.el, this.caixa, this.moldura].forEach(e => { if (e) e.scrollTop = 0; });
     },
     criar() {
       const modoBtn = (m, t) => h('button', { type: 'button', 'aria-pressed': String(E.pv.modo === m), onclick: () => {
