@@ -42,8 +42,8 @@
     <div class="hero-side">
       <p data-c="introducao">Um espaço criativo onde a arte cria pontes e ecoa.</p>
       <div class="ctas">
-        <a class="btn fill" href="#espetaculos">Ver espetáculos</a>
-        <a class="btn" href="#reservas">Pedir reserva</a>
+        <a class="btn fill" href="#espetaculos" data-c="btn_espetaculos">Ver espetáculos</a>
+        <a class="btn" href="#reservas" data-c="btn_reserva">Pedir reserva</a>
       </div>
     </div>
   </div>
@@ -71,14 +71,14 @@
       <p class="lede" data-c="espetaculos_intro"></p>
     </div>
     <div class="sgrid" id="showlist"></div>
-    <p class="gall" id="show-mais" hidden><a class="btn" href="espetaculos.html">Ver todos os espetáculos</a></p>
+    <p class="gall" id="show-mais" hidden><a class="btn" href="espetaculos.html" data-c="espetaculos_mais">Ver todos os espetáculos</a></p>
   </div>
 </section>
 
 <section class="band agenda" id="agenda">
   <div class="wrap agenda-in">
     <div>
-      <h2>Agenda</h2>
+      <h2 data-c="agenda_titulo">Agenda</h2>
       <p class="lede" data-c="agenda_intro"></p>
     </div>
     <div id="evlist"></div>
@@ -89,7 +89,7 @@
   <div class="wrap">
     <h2 data-c="percurso_titulo">O nosso percurso</h2>
     <div class="tl" id="tl"></div>
-    <p class="gall" id="tl-mais" hidden><a class="btn" href="percurso.html">Ver mais</a></p>
+    <p class="gall" id="tl-mais" hidden><a class="btn" href="percurso.html" data-c="percurso_mais">Ver mais</a></p>
   </div>
 </section>
 
@@ -112,8 +112,8 @@
 <section class="band contact" id="reservas">
   <div class="wrap contact-in">
     <div>
-      <h2>Vamos criar um encontro juntos?</h2>
-      <p class="lede">Conta-nos o que procuras: escola, evento, data e número de pessoas. Respondemos com disponibilidade, condições e tudo o que precisas para preparar o dia.</p>
+      <h2 data-c="reservas_titulo">Vamos criar um encontro juntos?</h2>
+      <p class="lede" data-c="reservas_texto">Conta-nos o que procuras: escola, evento, data e número de pessoas. Respondemos com disponibilidade, condições e tudo o que precisas para preparar o dia.</p>
       <div class="cards" id="contactos"></div>
     </div>
 
@@ -134,7 +134,7 @@
         <label for="f-pub">Nº de pessoas<input id="f-pub" name="publico" type="number" min="1" inputmode="numeric"></label>
       </div>
       <label for="f-msg">Mensagem<textarea id="f-msg" name="mensagem" rows="4" placeholder="Local, idades, horário, ou qualquer outra informação útil"></textarea></label>
-      <button class="btn fill" type="submit">Enviar pedido</button>
+      <button class="btn fill" type="submit" data-c="reservas_botao">Enviar pedido</button>
       <p class="fmsg" id="fmsg" role="status"></p>
     </form>
   </div>

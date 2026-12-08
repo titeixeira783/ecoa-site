@@ -511,6 +511,15 @@
     return b;
   }
 
+  // título e texto que aparecem no site, no topo de cada secção (recolhido para não ocupar espaço)
+  function textoSecao(id, ...campos) {
+    const chave = 'ecoa-txt-' + id;
+    return h('details', { class: 'grupo txt-sec', open: localStorage.getItem(chave) === '1' || null,
+      ontoggle: e => localStorage.setItem(chave, e.target.open ? '1' : '0') },
+      h('summary', null, h('span', null, '✎ Título e texto desta secção no site')),
+      h('div', { class: 'grelha' }, ...campos));
+  }
+
   // botões comuns dos cartões
   function botoesItem(lista, i, op = {}) {
     const arr = op.arr;
@@ -596,6 +605,8 @@
     const topo = [
       cabecalho('Agenda', 'Todas as datas da associação. As públicas aparecem no site; as internas ficam só aqui no painel.',
         h('button', { type: 'button', class: 'btn esc', onclick: () => novo('') }, '+ Adicionar data')),
+      textoSecao('agenda', campo(E.dados.geral, 'agenda_titulo', 'Título', { larga: true, ex: 'Agenda' }),
+        campo(E.dados.geral, 'agenda_intro', 'Texto por baixo do título', { tipo: 'area', linhas: 2, larga: true })),
       h('div', { class: 'ag-barra' }, h('div', { class: 'seg', role: 'group', 'aria-label': 'Vista' }, vistaBtn('lista', 'Lista'), vistaBtn('mes', 'Mês'), vistaBtn('semana', 'Semana')),
         h('span', { class: 'ag-leg' }, h('i', { class: 'lg-pub' }), 'Pública', h('i', { class: 'lg-int' }), 'Interna'))
     ];
@@ -712,6 +723,9 @@
           arr.unshift({ titulo: '', tipo: 'Espetáculo', temporada: '', cor: 'auto', visivel: true, foto: '', sinopse: '', publico: '', duracao: '', lotacao: '', espaco: '', ficha_tecnica: '', dossier: '', bilhetes: { tipo: 'site', link: '', texto: '' } });
           E.aberto = { lista: 'itens', i: 0 }; E.novoItem = true; mudou(); mostrarSecao(true);
         } }, '+ Adicionar espetáculo')),
+      textoSecao('espetaculos', campo(E.dados.geral, 'espetaculos_titulo', 'Título', { larga: true }),
+        campo(E.dados.geral, 'espetaculos_intro', 'Texto ao lado do título', { tipo: 'area', linhas: 3, larga: true }),
+        campo(E.dados.geral, 'espetaculos_mais', 'Botão para a página com todos', { larga: true, ex: 'Ver todos os espetáculos' })),
       h('div', { class: 'limite' },
         h('label', { for: 'limite-esp' }, 'Na página inicial mostrar até'),
         (() => { const inp = h('input', { id: 'limite-esp', type: 'number', min: 1, max: 30, inputmode: 'numeric', onchange: e => {
@@ -776,9 +790,8 @@
           arr.unshift({ titulo: '', quando: '', texto: '', cor: 'auto', fotos: [] });
           E.aberto = { lista: 'itens', i: 0 }; E.novoItem = true; mudou(); mostrarSecao(true);
         } }, '+ Adicionar momento')),
-      arr.length ? h('div', { class: 'lista' }, arr.map(cartao)) : h('div', { class: 'vazio' }, 'Ainda não há fotos.'),
-      h('div', { class: 'grupo' }, h('h2', null, 'Textos da secção'),
-        h('div', { class: 'grelha' }, campo(G, 'titulo', 'Título'), campo(G, 'intro', 'Frase de introdução', { larga: true })))
+      textoSecao('galeria', campo(G, 'titulo', 'Título', { larga: true }), campo(G, 'intro', 'Frase de introdução', { tipo: 'area', linhas: 2, larga: true })),
+      arr.length ? h('div', { class: 'lista' }, arr.map(cartao)) : h('div', { class: 'vazio' }, 'Ainda não há fotos.')
     ];
   }
 
@@ -826,6 +839,9 @@
           arr.push({ data, quando: textoMes(data), titulo: '', texto: '', foto: '' });
           E.aberto = { lista: 'itens', i: arr.length - 1 }; E.novoItem = true; mudou(); mostrarSecao(true);
         } }, '+ Adicionar momento')),
+      textoSecao('percurso', campo(E.dados.geral, 'percurso_titulo', 'Título', { larga: true }),
+        campo(E.dados.geral, 'percurso_mais', 'Botão «Ver mais»', { ex: 'Ver mais' }),
+        campo(E.dados.geral, 'percurso_arquivo_intro', 'Texto no topo da página do percurso', { tipo: 'area', linhas: 2, larga: true })),
       arr.length ? h('div', { class: 'lista' }, ord.map((i, pos) => cartao(arr[i], i, pos))) : h('div', { class: 'vazio' }, 'Ainda não há momentos.')
     ];
   }
@@ -841,6 +857,7 @@
           arr.push({ nome: '', logo: '', link: '' });
           E.aberto = { lista: 'itens', i: arr.length - 1 }; E.novoItem = true; mudou(); mostrarSecao(true);
         } }, '+ Adicionar parceiro')),
+      textoSecao('parceiros', campo(P, 'titulo', 'Título', { larga: true })),
       ab >= 0 && arr[ab] ? formulario(E.novoItem ? 'Novo parceiro' : 'Editar parceiro', h('div', { class: 'grelha' },
         campo(arr[ab], 'nome', 'Nome da entidade', { obr: true, larga: true }),
         campoImagem(arr[ab], 'logo', 'Logótipo', { logo: true, max: 600, larga: true, dica: 'De preferência com fundo transparente ou branco.' }),
@@ -852,7 +869,6 @@
           h('button', { type: 'button', class: 'btn ico', 'aria-label': 'Para trás', disabled: i === 0 || null, onclick: () => { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; E.aberto = null; mudou(); mostrarSecao(); } }, '←'),
           h('button', { type: 'button', class: 'btn peq', onclick: () => { E.aberto = { lista: 'itens', i }; E.novoItem = false; mostrarSecao(true); } }, 'Editar'),
           h('button', { type: 'button', class: 'btn ico', 'aria-label': 'Para a frente', disabled: i === arr.length - 1 || null, onclick: () => { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; E.aberto = null; mudou(); mostrarSecao(); } }, '→'))))) : h('div', { class: 'vazio' }, 'Ainda não há parceiros.'),
-      h('div', { class: 'grupo' }, h('h2', null, 'Título da secção'), campo(P, 'titulo', 'Título'))
     ];
   }
 
@@ -890,6 +906,9 @@
     const C = G.contactos;
     return [
       cabecalho('Contactos', 'Aparecem no fim do site e junto ao formulário de reservas. Os que ficarem em branco não aparecem.'),
+      textoSecao('reservas', campo(E.dados.geral, 'reservas_titulo', 'Título da secção de reservas', { larga: true }),
+        campo(E.dados.geral, 'reservas_texto', 'Texto por baixo do título', { tipo: 'area', linhas: 3, larga: true }),
+        campo(E.dados.geral, 'reservas_botao', 'Botão do formulário', { ex: 'Enviar pedido' })),
       h('div', { class: 'grupo' }, h('h2', null, 'Como falar connosco'),
         h('div', { class: 'grelha' },
           campo(C, 'email', 'Email', { tipo: 'email', ex: 'ex.: geral@ecoa.pt' }),
@@ -920,18 +939,27 @@
       h('div', { class: 'grupo' }, h('h2', null, 'Topo do site'),
         campo(G, 'etiqueta', 'Frase pequena por cima do título'),
         campo(G, 'titulo', 'Título principal'),
-        campo(G, 'introducao', 'Introdução', { tipo: 'area', linhas: 3 })),
+        campo(G, 'introducao', 'Introdução', { tipo: 'area', linhas: 3 }),
+        h('div', { class: 'grelha' }, campo(G, 'btn_espetaculos', 'Botão 1', { ex: 'Ver espetáculos' }), campo(G, 'btn_reserva', 'Botão 2', { ex: 'Pedir reserva' }))),
       h('div', { class: 'grupo' }, h('h2', null, 'Os nossos valores'), h('p', null, 'As bolas coloridas por baixo do topo.'), valores),
       h('div', { class: 'grupo' }, h('h2', null, 'Quem somos'),
         campo(G, 'sobre_titulo', 'Título'),
         campo(G, 'sobre_texto', 'Texto', { tipo: 'area', linhas: 7, dica: 'Deixa uma linha em branco entre parágrafos.' }),
         campoImagem(G, 'sobre_foto', 'Foto do grupo')),
-      h('div', { class: 'grupo' }, h('h2', null, 'Títulos das secções'),
+      h('div', { class: 'grupo' }, h('h2', null, 'Títulos e textos das secções'),
         h('div', { class: 'grelha' },
           campo(G, 'espetaculos_titulo', 'Espetáculos · título'),
           campo(G, 'percurso_titulo', 'Percurso · título'),
           campo(G, 'espetaculos_intro', 'Espetáculos · introdução', { tipo: 'area', linhas: 3, larga: true }),
-          campo(G, 'agenda_intro', 'Agenda · introdução', { tipo: 'area', linhas: 2, larga: true }))),
+          campo(G, 'agenda_intro', 'Agenda · introdução', { tipo: 'area', linhas: 2, larga: true }),
+          campo(G, 'agenda_titulo', 'Agenda · título'),
+          campo(G, 'espetaculos_mais', 'Espetáculos · botão «ver todos»'),
+          campo(G, 'percurso_mais', 'Percurso · botão «ver mais»'),
+          campo(G, 'percurso_arquivo_intro', 'Percurso · texto da página do arquivo', { larga: true }),
+          campo(G, 'reservas_titulo', 'Reservas · título', { larga: true }),
+          campo(G, 'reservas_texto', 'Reservas · texto', { tipo: 'area', linhas: 3, larga: true }),
+          campo(G, 'reservas_botao', 'Reservas · botão do formulário'))),
+      h('p', { class: 'dica-txt' }, 'Também podes mudar estes textos no topo de cada secção (Agenda, Espetáculos, Galeria, Percurso, Parceiros e Contactos).'),
       h('div', { class: 'grupo' }, h('h2', null, 'Nome e créditos'),
         h('div', { class: 'grelha' },
           campo(G, 'nome', 'Nome curto'),
