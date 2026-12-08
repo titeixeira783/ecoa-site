@@ -1,9 +1,15 @@
 {
   "itens": [
     {
-      "quando": "Abril 2026",
-      "titulo": "ECOARTE Fest",
-      "texto": "No Dia Mundial da Arte, o Espaço Jovem encheu-se de artistas e performances à volta de uma pergunta: o que fazias para mudar o mundo?",
+      "quando": "Outubro 2026",
+      "titulo": "Pano para Curtas",
+      "texto": "Primeira edição do festival de curtas-metragens, em parceria com o projeto Arte Não Pede Descanso, para descentralizar a cultura.",
+      "foto": "/images/uploads/percurso-pano-para-curtas.jpg"
+    },
+    {
+      "quando": "Setembro 2026",
+      "titulo": "Abertura do Ano Escolar",
+      "texto": "A convite do Município, preparámos uma receção criativa para toda a comunidade docente e não docente da Póvoa de Lanhoso.",
       "foto": ""
     },
     {
@@ -13,16 +19,10 @@
       "foto": ""
     },
     {
-      "quando": "Setembro 2026",
-      "titulo": "Abertura do Ano Escolar",
-      "texto": "A convite do Município, preparámos uma receção criativa para toda a comunidade docente e não docente da Póvoa de Lanhoso.",
+      "quando": "Abril 2026",
+      "titulo": "ECOARTE Fest",
+      "texto": "No Dia Mundial da Arte, o Espaço Jovem encheu-se de artistas e performances à volta de uma pergunta: o que fazias para mudar o mundo?",
       "foto": ""
-    },
-    {
-      "quando": "Outubro 2026",
-      "titulo": "Pano para Curtas",
-      "texto": "Primeira edição do festival de curtas-metragens, em parceria com o projeto Arte Não Pede Descanso, para descentralizar a cultura.",
-      "foto": "/images/uploads/percurso-pano-para-curtas.jpg"
     }
   ]
 }
