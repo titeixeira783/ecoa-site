@@ -854,20 +854,46 @@
       x.fotos = (x.fotos || []).map(F);
       if (aberto('itens', i)) {
         const fotos = h('div', { class: 'fotos' });
+        const tituloFotos = h('h2', null);
+        // arrastar para ordenar (rato e dedo): pega-se na foto e larga-se no lugar de outra
+        const arrastar = (e, tile, j) => {
+          if (e.button > 0) return;
+          const x0 = e.clientX, y0 = e.clientY; let ativo = false, alvo = null;
+          const mover = ev => {
+            const dx = ev.clientX - x0, dy = ev.clientY - y0;
+            if (!ativo) { if (Math.hypot(dx, dy) < 6) return; ativo = true; tile.classList.add('arrasta'); fotos.classList.add('a-ordenar'); }
+            ev.preventDefault();
+            tile.style.transform = `translate(${dx}px,${dy}px)`;
+            const el = document.elementFromPoint(ev.clientX, ev.clientY);
+            const t = el && el.closest('.foto[data-j]');
+            if (alvo && alvo !== t) alvo.classList.remove('alvo');
+            alvo = t && t !== tile ? t : null; if (alvo) alvo.classList.add('alvo');
+          };
+          const largar = () => {
+            window.removeEventListener('pointermove', mover); window.removeEventListener('pointerup', largar); window.removeEventListener('pointercancel', largar);
+            tile.classList.remove('arrasta'); tile.style.transform = ''; fotos.classList.remove('a-ordenar');
+            if (alvo) { const k = +alvo.dataset.j; const [m] = x.fotos.splice(j, 1); x.fotos.splice(k, 0, m); mudou(); desenha(); }
+          };
+          window.addEventListener('pointermove', mover); window.addEventListener('pointerup', largar); window.addEventListener('pointercancel', largar);
+        };
         const desenha = () => {
+          tituloFotos.textContent = `Fotos (${x.fotos.length})`;
           fotos.replaceChildren(...x.fotos.map((f, j) => {
             const mv = d => { const k = j + d; if (k < 0 || k >= x.fotos.length) return; [x.fotos[j], x.fotos[k]] = [x.fotos[k], x.fotos[j]]; mudou(); desenha(); };
             const aut = h('input', { placeholder: 'Quem tirou a foto?', 'aria-label': `Autor da foto ${j + 1}`, oninput: e => { f.autor = e.target.value; mudou(); } });
             aut.value = f.autor || '';
-            return h('div', { class: 'foto' + (j < 4 ? ' capa' : '') },
+            const img = h('img', { src: ver(f.foto), alt: '', draggable: 'false', title: 'Arrasta para mudar a ordem' });
+            const tile = h('div', { class: 'foto' + (j < 4 ? ' capa' : ''), 'data-j': j },
               j < 4 ? h('span', { class: 'n' }, `Página inicial · ${j + 1}`) : null,
-              h('img', { src: ver(f.foto), alt: '' }),
+              img,
               h('div', { class: 'fb' },
                 h('button', { type: 'button', class: 'btn', 'aria-label': 'Para a esquerda', disabled: j === 0 || null, onclick: () => mv(-1) }, '←'),
                 h('button', { type: 'button', class: 'btn perigo', 'aria-label': 'Tirar foto', onclick: () => { x.fotos.splice(j, 1); mudou(); desenha(); } }, '✕'),
                 h('button', { type: 'button', class: 'btn', 'aria-label': 'Ajustar recorte', title: 'Ajustar recorte', onclick: async () => { const p = await reRecortar(f.foto, 'galeria', FORMATOS.galeria); if (p) { f.foto = p; mudou(); desenha(); } } }, '✂'),
                 h('button', { type: 'button', class: 'btn', 'aria-label': 'Para a direita', disabled: j === x.fotos.length - 1 || null, onclick: () => mv(1) }, '→')),
               aut);
+            img.addEventListener('pointerdown', e => arrastar(e, tile, j));
+            return tile;
           }), h('button', { type: 'button', class: 'addfoto', onclick: async () => {
             const fs = await escolherFicheiro('image/*', true);
             if (!fs.length) return;
@@ -884,7 +910,7 @@
             campo(x, 'quando', 'Quando', { ex: 'ex.: Dezembro 2026' }),
             campo(x, 'texto', 'Texto curto', { tipo: 'area', linhas: 2, larga: true }),
             h('div', { class: 'larga' }, escolhaCor(x))),
-          h('div', { class: 'grupo' }, h('h2', null, `Fotos (${x.fotos.length})`), h('p', null, 'As 4 primeiras aparecem na página inicial. Usa as setas para mudar a ordem.'), fotos)
+          h('div', { class: 'grupo' }, tituloFotos, h('p', null, 'As 4 primeiras aparecem na página inicial. Arrasta as fotos para mudar a ordem (ou usa as setas).'), fotos)
         ], arr, i);
       }
       const vs = x.fotos.filter(f => f.foto);
